@@ -272,7 +272,7 @@ export function buildFaqCard(ctx: CardContext): CardPayload {
   const addonVersion = formatAddonVersion(ctx.addonVersion) ?? resolveAddonVersion();
   const tagLines = commandLines(ctx, [['tag list', 'alle FAQ-Einträge'], ['tag get', 'einen Eintrag abrufen']]);
   const embed = card('📦 MagguuUI: Installation & FAQ', [
-    'MagguuUI sitzt in **EllesmereUI** (**' + addonVersion + '**, Ready for WoW **12.1.7**, läuft weiter auf Midnight **12.0**, auch auf **WoW Forever**). Öffnen mit `/mui`. Sidebar: **Optionen** (Setup / Skinning / QoL) und **Changelog**. Werkzeuge bleiben versteckt (EllesmereUI-Banner **5×** zum dauerhaften Freischalten; `/mui tools` öffnet einmal). UI in **11 Client-Sprachen**.',
+    'MagguuUI sitzt in **EllesmereUI** (**' + addonVersion + '**, Ready for WoW-Patch **12.1.7**, läuft weiter auf Midnight **12.0**, auch auf **WoW Forever**). Öffnen mit `/mui`. Sidebar: **Optionen** (Setup / Skinning / QoL) und **Changelog**. Werkzeuge bleiben versteckt (EllesmereUI-Banner **5×** zum dauerhaften Freischalten; `/mui tools` öffnet einmal). UI in **11 Client-Sprachen**.',
     '',
     '**Installation**',
     '1. **EllesmereUI** 9.0.6+ installieren und aktivieren (CurseForge / Wago / WowUp)',

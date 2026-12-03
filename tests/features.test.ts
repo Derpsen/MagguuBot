@@ -203,7 +203,7 @@ test('pinned FAQ and updates cards keep the current addon install facts', () => 
   assert.equal(/Archon-BiS/.test(faqText), false);
   assert.match(faqText, /Optionen/);
   assert.match(faqText, /Changelog/);
-  assert.match(faqText, /Ready for WoW \*\*12\.1\.7\*\*/);
+  assert.match(faqText, /Ready for WoW-Patch \*\*12\.1\.7\*\*/);
   assert.match(faqText, /v12\.1\.9/);
   assert.match(faqText, /WoW Forever/);
   assert.match(faqText, /Midnight \*\*12\.0\*\*/);
@@ -278,7 +278,7 @@ test('pinned FAQ card shows a supplied addon version instead of the fallback', (
   const faqText = [faq.description, ...(faq.fields ?? []).map((field) => field.value)].join('\n');
   assert.match(faqText, /\*\*v12\.1\.42\*\*/);
   assert.equal(/v12\.1\.9/.test(faqText), false);
-  assert.match(faqText, /Ready for WoW \*\*12\.1\.7\*\*/);
+  assert.match(faqText, /Ready for WoW-Patch \*\*12\.1\.7\*\*/);
 });
 
 test('setup dry-run plans welcome embed rewrites in full mode and skips them in fast mode', () => {

@@ -5,7 +5,7 @@ Helper memory for MagguuBot. Architecture and CI live in `AGENTS.md`.
 ## Addon facts sync vs MagguuUI main (2026-12-03)
 
 - Compared pinned FAQ / WowUp copy with Derpsen/MagguuUI `origin/main` (`43936d6`, latest tag still **v12.1.9**). Fallback `FALLBACK_ADDON_VERSION = '12.1.9'` stays (no new tag). EllesmereUI host minimum stays **9.0.6+** (TOC `X-EllesmereUI-Min-Version`; live pin 10.0.7 is data, not a raised minimum).
-- Player FAQ "Ready for WoW" updated **12.1.5 → 12.1.7** (TOC Interface `120107`, live 2026-12-02, issue #91). Midnight 12.0 unchanged.
+- Player FAQ "Ready for WoW-Patch" updated **12.1.5 → 12.1.7** (client Interface `120107`, live 2026-12-02, issue #91; distinct from the addon release tag, still **v12.1.9**). Midnight 12.0 unchanged. Wording uses "WoW-Patch" so 12.1.7 is not read as an addon version (v12.1.7 is an older MagguuUI tag).
 - Retail WowUp Optional: dropped Premade Groups Filter (removed in MagguuUI 2026-11-19). Forever Optional is **7** addons; HandyNotes removed 2026-11-30 (not on Forever). MagguuUI-Forever repo was not touched.
 - Code-Review Low on #135: Setup FAQ no longer lists HandyNotes as a shared companion or says "Forever: Setup wie Retail". Forever has had no HandyNotes import since 2026-11-30.
 
@@ -431,5 +431,5 @@ Base commit f72984a / admin-split on `refactor/admin-router-split` (2026-11-11, 
 ## MagguuUI v12.1.9 Forever QoL parity (2026-11-09, Marco via Buddy)
 
 - Source: MagguuUI tag `v12.1.9` (2026-11-08) README/CHANGELOG/AGENTS. Live release, not draft.
-- Player FAQ / pinned install card: Ready for WoW 12.1.7, also Forever; Tools unlock = EllesmereUI banner 5× (not 10×); Forever Retail/Optional packs listed separately; QoL names Smart Tab, class keybinds, Boost, MagguuUI BigWigs bar style; MapNotes/HandyNotes import is Retail Optional only — Forever has had no HandyNotes import since 2026-11-30.
+- Player FAQ / pinned install card: addon version from cache/fallback (currently v12.1.9), Ready for WoW-Patch 12.1.7, also Forever; Tools unlock = EllesmereUI banner 5× (not 10×); Forever Retail/Optional packs listed separately; QoL names Smart Tab, class keybinds, Boost, MagguuUI BigWigs bar style; MapNotes/HandyNotes import is Retail Optional only — Forever has had no HandyNotes import since 2026-11-30.
 - Never name Zygor or RXP in public Bot answers, FAQ, website or changelog.
