@@ -260,8 +260,8 @@ Per-repo routing: `ADDON_REPO_FULL_NAMES` defaults to `Derpsen/MagguuUI`. Only r
   NAMES & COLORS DualRow (unit-frame | party/raid; class keybinds — do not
   restore EXBoss split); Setup buttons BigWigs / Northern Sky / EXBoss / Smart
   Reminders / Whisper Messenger; WowUp optional pack includes Whisper
-  Messenger, HandyNotes MapNotes, Premade Groups Filter, Auctionator, and Smart
-  Reminders — no WIM / Ellesmere WIM Skin in the pack). Player-facing FAQ never says bake, dump,
+  Messenger, HandyNotes MapNotes, Auctionator, and Smart
+  Reminders — no WIM / Ellesmere WIM Skin, and no Premade Groups Filter (removed 2026-11-19), in the pack). Player-facing FAQ never says bake, dump,
   or recapture. Do not leave stale ElvUI-installer, Ashvane, TopBar/FPS,
   or one-folder wording in FAQ tags. Do not restore MagguuKSL.
 - Bot copy/docs: person names only Magguu / MagguuUI; scrub foreign
@@ -273,13 +273,13 @@ Per-repo routing: `ADDON_REPO_FULL_NAMES` defaults to `Derpsen/MagguuUI`. Only r
   `docs/store-descriptions/` (not this repo). Discord FAQ is separate and
   still needs `/setup-server` **full** to refresh live SQLite.
 
-## WowUp packs (2026-10-06)
+## WowUp packs (2026-12-03)
 
 - **Starter:** EllesmereUI, MagguuUI, BigWigs, LittleWigs, Northern Sky, EXBoss, EXCore.
-- **Optional:** BugGrabber, BugSack, HandyNotes, HandyNotes MapNotes, MDT, Raider.IO, Simulationcraft, Talent Tree Tweaks, Whisper Messenger (WhisperMessenger), Waypoint UI, GTFO, Premade Groups Filter, Auctionator, Smart Reminders.
+- **Optional:** BugGrabber, BugSack, HandyNotes, HandyNotes MapNotes, MDT, Raider.IO, Simulationcraft, Talent Tree Tweaks, Whisper Messenger (WhisperMessenger), Waypoint UI, GTFO, Auctionator, Smart Reminders. Premade Groups Filter was removed 2026-11-19 (EllesmereUI covers group finder filtering); do not re-add without Marco.
 - **Whisper Messenger** is the whisper addon (Setup button). WIM and Ellesmere WIM Skin are retired. Do not list them or import WIM.
 - No WindTools. HandyNotes MapNotes is on WowUp Optional; Magguu settings apply with HandyNotes via Magguu-Profile übernehmen / Profile laden. No KeystoneLoot / Archon-BiS / KSL-BiS in user-facing copy or Optional pack; never MagguuKSL; never name Devourer as a special include.
-- **Forever (2026-11-08/09, MagguuUI v12.1.9 source):** Starter (5): EllesmereUI, MagguuUI, BigWigs, LittleWigs, Northern Sky Raid Tools. Optional (8): Auctionator, HandyNotes, Whisper Messenger, Waypoint UI, Talent Tree Tweaks, GTFO, BugSack, BugGrabber. Portable MagguuUI_EUI companions on Forever (Look/Settings): QoL DeathRelease/SpellAlerts/CoTank/Stealth/QuickFocus/SmartTab/AuraBuffText/AudioSwitch/ItemLevel, class keybinds, Magguu accent, Boost tab, BigWigsStyle. HandyNotes MapNotes import rides HandyNotes when that addon is installed, but MapNotes is not in Marcos Forever WowUp collection yet — do not add it to Forever Optional until a new collection includes it. Retail-only still off on Forever: MythicTimer, RaiderIOTalentBuilds, DotCoverage, WildGuardian, BoilingPoint, EXBoss, SmartReminders, PGF. Zygor/RXP stay Magguu Tools include sliders for Marco only — never packs, Install All, website, changelog, or public Bot/FAQ copy. Forever settings stay separate from Retail.
+- **Forever (2026-11-30, MagguuUI main `Game/Camelot/Modules/Data/AddOns/WowUp.lua`):** Starter (5): EllesmereUI, MagguuUI, BigWigs, LittleWigs, Northern Sky Raid Tools. Optional (7): Auctionator, Whisper Messenger, Waypoint UI, Talent Tree Tweaks, GTFO, BugSack, BugGrabber. HandyNotes was removed from Forever Optional on 2026-11-30 (not on Forever). Portable MagguuUI_EUI companions on Forever (Look/Settings): QoL DeathRelease/SpellAlerts/CoTank/Stealth/QuickFocus/SmartTab/AuraBuffText/AudioSwitch/ItemLevel, class keybinds, Magguu accent, Boost tab, BigWigsStyle. HandyNotes MapNotes import still rides HandyNotes when that addon is installed, but neither HandyNotes nor MapNotes is in the Forever WowUp collection — do not add them until a new collection includes them. Retail-only still off on Forever: MythicTimer, RaiderIOTalentBuilds, DotCoverage, WildGuardian, BoilingPoint, EXBoss, SmartReminders. Zygor/RXP stay Magguu Tools include sliders for Marco only — never packs, Install All, website, changelog, or public Bot/FAQ copy. Forever settings stay separate from Retail.
 
 ## Grok Bot / Buddy + Git publish
 

@@ -272,7 +272,7 @@ export function buildFaqCard(ctx: CardContext): CardPayload {
   const addonVersion = formatAddonVersion(ctx.addonVersion) ?? resolveAddonVersion();
   const tagLines = commandLines(ctx, [['tag list', 'alle FAQ-Einträge'], ['tag get', 'einen Eintrag abrufen']]);
   const embed = card('📦 MagguuUI: Installation & FAQ', [
-    'MagguuUI sitzt in **EllesmereUI** (**' + addonVersion + '**, Ready for WoW **12.1.5**, läuft weiter auf Midnight **12.0**, auch auf **WoW Forever**). Öffnen mit `/mui`. Sidebar: **Optionen** (Setup / Skinning / QoL) und **Changelog**. Werkzeuge bleiben versteckt (EllesmereUI-Banner **5×** zum dauerhaften Freischalten; `/mui tools` öffnet einmal). UI in **11 Client-Sprachen**.',
+    'MagguuUI sitzt in **EllesmereUI** (**' + addonVersion + '**, Ready for WoW **12.1.7**, läuft weiter auf Midnight **12.0**, auch auf **WoW Forever**). Öffnen mit `/mui`. Sidebar: **Optionen** (Setup / Skinning / QoL) und **Changelog**. Werkzeuge bleiben versteckt (EllesmereUI-Banner **5×** zum dauerhaften Freischalten; `/mui tools` öffnet einmal). UI in **11 Client-Sprachen**.',
     '',
     '**Installation**',
     '1. **EllesmereUI** 9.0.6+ installieren und aktivieren (CurseForge / Wago / WowUp)',
@@ -293,9 +293,9 @@ export function buildFaqCard(ctx: CardContext): CardPayload {
       value: [
         'Im Setup kopieren und in WowUp einfügen.',
         '**Starter:** EllesmereUI, MagguuUI, BigWigs, LittleWigs, Northern Sky, EXBoss, EXCore',
-        '**Optional:** BugGrabber, BugSack, HandyNotes, HandyNotes MapNotes, MDT, Raider.IO, Simulationcraft, Talent Tree Tweaks, Whisper Messenger, Waypoint UI, GTFO, Premade Groups Filter, Auctionator, Smart Reminders',
+        '**Optional:** BugGrabber, BugSack, HandyNotes, HandyNotes MapNotes, MDT, Raider.IO, Simulationcraft, Talent Tree Tweaks, Whisper Messenger, Waypoint UI, GTFO, Auctionator, Smart Reminders',
         '**Forever (5):** EllesmereUI, MagguuUI, BigWigs, LittleWigs, Northern Sky Raid Tools',
-        '**Forever (+8):** Auctionator, HandyNotes, Whisper Messenger, Waypoint UI, Talent Tree Tweaks, GTFO, BugSack, BugGrabber',
+        '**Forever (+7):** Auctionator, Whisper Messenger, Waypoint UI, Talent Tree Tweaks, GTFO, BugSack, BugGrabber',
       ].join('\n'),
     },
     {
@@ -303,9 +303,9 @@ export function buildFaqCard(ctx: CardContext): CardPayload {
       value: [
         '`UI-Skalierung?` → `0.58` über Magguu-Profile übernehmen / Magguu Settings',
         '`Tooltip?` → fester Platz, folgt nicht der Maus',
-        '`Setup?` → Magguu-Profile übernehmen = Profile+Settings+Begleiter (Waypoint/HandyNotes/TTT/GTFO/BugSack/PGF). Magguu Settings = Overlay/QoL. Profile laden nur aktivieren (kein Neuimport). Setup-Buttons BigWigs/NSRT/EXBoss/Smart Reminders/Whisper Messenger. WowUp PGF+Auctionator+Smart Reminders+MapNotes. Forever: Setup wie Retail, getrennte Profile',
+        '`Setup?` → Magguu-Profile übernehmen = Profile+Settings+Begleiter (Waypoint/HandyNotes/TTT/GTFO/BugSack). Magguu Settings = Overlay/QoL. Profile laden nur aktivieren (kein Neuimport). Setup-Buttons BigWigs/NSRT/EXBoss/Smart Reminders/Whisper Messenger. WowUp Auctionator+Smart Reminders+MapNotes. Forever: Setup wie Retail, getrennte Profile',
         '`Skinning?` → NAMEN & FARBEN DualRow (Unit | Party/Raid) + klassenfarbige Keybinds',
-        '`QoL?` → Smart Tab, Keybinds, Boost, BigWigs-Leistenstil, Death-Release, Co-Tank, Stealth/Stance, Spell-Alerts, Itemlevel (2P/4P), Quick Focus, Lautsprecher, AuraBuff CENTER (Retail+Forever). MapNotes mit HandyNotes (Retail Optional; Forever noch nicht in Collection). Retail: Boiling Point, DoT Coverage, Wild Guardian. Targeted Spell Bars ON; MythicCast OFF. Kein TopBar/Hearth/Magguu-FPS',
+        '`QoL?` → Smart Tab, Keybinds, Boost, BigWigs-Leistenstil, Death-Release, Co-Tank, Stealth/Stance, Spell-Alerts, Itemlevel (2P/4P), Quick Focus, Lautsprecher, AuraBuff CENTER (Retail+Forever). MapNotes mit HandyNotes (Retail Optional; HandyNotes und MapNotes nicht in der Forever-Collection). Retail: Boiling Point, DoT Coverage, Wild Guardian. Targeted Spell Bars ON; MythicCast OFF. Kein TopBar/Hearth/Magguu-FPS',
         '`Pre-Releases?` → werden gepostet, aber nicht gepingt',
       ].join('\n'),
     },

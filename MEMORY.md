@@ -2,6 +2,12 @@
 
 Helper memory for MagguuBot. Architecture and CI live in `AGENTS.md`.
 
+## Addon facts sync vs MagguuUI main (2026-12-03)
+
+- Compared pinned FAQ / WowUp copy with Derpsen/MagguuUI `origin/main` (`43936d6`, latest tag still **v12.1.9**). Fallback `FALLBACK_ADDON_VERSION = '12.1.9'` stays (no new tag). EllesmereUI host minimum stays **9.0.6+** (TOC `X-EllesmereUI-Min-Version`; live pin 10.0.7 is data, not a raised minimum).
+- Player FAQ "Ready for WoW" updated **12.1.5 → 12.1.7** (TOC Interface `120107`, live 2026-12-02, issue #91). Midnight 12.0 unchanged.
+- Retail WowUp Optional: dropped Premade Groups Filter (removed in MagguuUI 2026-11-19). Forever Optional is **7** addons; HandyNotes removed 2026-11-30 (not on Forever). MagguuUI-Forever repo was not touched.
+
 ## hono 4.13.18 security bump (2026-11-13)
 
 - Renovate #129 (`@hono/node-server` 2.1.5 → 2.1.6) went red on `npm audit --omit=dev` because `hono` 4.13.14 is in GHSA-4h7h-rv7c-7m2v (and related advisories). Bumped `hono` to 4.13.18 (major 4). 4.13.18 is the first release that fully closes all current advisories; 4.13.16 was only a partial fix for GHSA-4h7h-rv7c-7m2v. Also includes GHSA-39q9-qp46-w8xg (`bodyLimit()`, fixed only in 4.13.18). No major jump, no `npm audit fix --force`, discord.js/`@types/node`/undici locks unchanged.
@@ -157,7 +163,7 @@ Helper memory for MagguuBot. Architecture and CI live in `AGENTS.md`.
 ## WowUp packs (2026-10-05)
 
 - **Starter:** EllesmereUI, MagguuUI, BigWigs, LittleWigs, Northern Sky, EXBoss, EXCore.
-- **Optional:** BugGrabber, BugSack, HandyNotes, HandyNotes MapNotes, MDT, Raider.IO, Simulationcraft, Talent Tree Tweaks, Whisper Messenger (WhisperMessenger), Waypoint UI, GTFO, Premade Groups Filter, Auctionator, Smart Reminders.
+- **Optional:** BugGrabber, BugSack, HandyNotes, HandyNotes MapNotes, MDT, Raider.IO, Simulationcraft, Talent Tree Tweaks, Whisper Messenger (WhisperMessenger), Waypoint UI, GTFO, Auctionator, Smart Reminders. Premade Groups Filter removed 2026-11-19.
 - Whisper Messenger is the whisper addon. WIM and Ellesmere WIM Skin are retired. Do not list them or import WIM.
 - No WindTools. HandyNotes MapNotes is on WowUp Optional; Magguu settings apply with HandyNotes via Magguu-Profile übernehmen / Profile laden. No KeystoneLoot / Archon-BiS / KSL-BiS in user-facing copy or Optional pack; never MagguuKSL; never name Devourer as a special include. Skinning DualRow has no EXBoss split names.
 
@@ -415,10 +421,10 @@ Base commit f72984a / admin-split on `refactor/admin-router-split` (2026-11-11, 
 ## 2026-11-08 MagguuUI release
 
 - MagguuUI addon live **v12.1.9**: Retail and WoW Forever in one package with one shared changelog. FAQ and tag copy name v12.1.9 as the latest release.
-- Forever WowUp packs (v12.1.9): Starter EllesmereUI, MagguuUI, BigWigs, LittleWigs, Northern Sky Raid Tools; Optional Auctionator, HandyNotes, Whisper Messenger, Waypoint UI, Talent Tree Tweaks, GTFO, BugSack, BugGrabber. EllesmereUI fixture/gate 9.8.2; Tools under Patch Notes after reveal; Raid Tools from bake.
+- Forever WowUp packs (MagguuUI main, 2026-11-30): Starter EllesmereUI, MagguuUI, BigWigs, LittleWigs, Northern Sky Raid Tools; Optional Auctionator, Whisper Messenger, Waypoint UI, Talent Tree Tweaks, GTFO, BugSack, BugGrabber (HandyNotes removed 2026-11-30, not on Forever). EllesmereUI fixture/gate 9.8.2; Tools under Patch Notes after reveal; Raid Tools from bake.
 
 ## MagguuUI v12.1.9 Forever QoL parity (2026-11-09, Marco via Buddy)
 
 - Source: MagguuUI tag `v12.1.9` (2026-11-08) README/CHANGELOG/AGENTS. Live release, not draft.
-- Player FAQ / pinned install card: Ready for WoW 12.1.5, also Forever; Tools unlock = EllesmereUI banner 5× (not 10×); Forever Retail/Optional packs listed separately; QoL names Smart Tab, class keybinds, Boost, MagguuUI BigWigs bar style, MapNotes import with HandyNotes.
+- Player FAQ / pinned install card: Ready for WoW 12.1.7, also Forever; Tools unlock = EllesmereUI banner 5× (not 10×); Forever Retail/Optional packs listed separately; QoL names Smart Tab, class keybinds, Boost, MagguuUI BigWigs bar style, MapNotes import with HandyNotes (Retail Optional; HandyNotes/MapNotes not in the Forever collection).
 - Never name Zygor or RXP in public Bot answers, FAQ, website or changelog.
