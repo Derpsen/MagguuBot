@@ -204,7 +204,7 @@ test('pinned FAQ and updates cards keep the current addon install facts', () => 
   assert.match(faqText, /Optionen/);
   assert.match(faqText, /Changelog/);
   assert.match(faqText, /Ready for WoW-Patch \*\*12\.1\.7\*\*/);
-  assert.match(faqText, /v12\.1\.9/);
+  assert.match(faqText, /v12\.1\.10/);
   assert.match(faqText, /WoW Forever/);
   assert.match(faqText, /Midnight \*\*12\.0\*\*/);
   assert.match(faqText, /\/mui tools/);

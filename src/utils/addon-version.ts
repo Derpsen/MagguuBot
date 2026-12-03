@@ -12,7 +12,7 @@
 const TAG_RE = /^v?(\d+\.\d+\.\d+)$/i;
 
 /** Last shipped known MagguuUI release, without a leading `v`. */
-export const FALLBACK_ADDON_VERSION = '12.1.9';
+export const FALLBACK_ADDON_VERSION = '12.1.10';
 
 /** Normalise a release tag to `v<major>.<minor>.<patch>`, or null if it is not that shape. */
 export function formatAddonVersion(raw: string | null | undefined): string | null {

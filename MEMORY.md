@@ -2,6 +2,10 @@
 
 Helper memory for MagguuBot. Architecture and CI live in `AGENTS.md`.
 
+## MagguuUI v12.1.10 release (2026-12-03)
+
+- MagguuUI addon live **v12.1.10** (tagged 2026-12-03; was v12.1.9 from 2026-11-08). `FALLBACK_ADDON_VERSION` is `12.1.10`; the FAQ card reads the announced-tag cache first. Ready for WoW-Patch 12.1.7, EllesmereUI 10, Retail and WoW Forever in one package.
+
 ## Addon facts sync vs MagguuUI main (2026-12-03)
 
 - Compared pinned FAQ / WowUp copy with Derpsen/MagguuUI `origin/main` (`43936d6`, latest tag still **v12.1.9**). Fallback `FALLBACK_ADDON_VERSION = '12.1.9'` stays (no new tag). EllesmereUI host minimum stays **9.0.6+** (TOC `X-EllesmereUI-Min-Version`; live pin 10.0.7 is data, not a raised minimum).
