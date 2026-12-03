@@ -8,10 +8,12 @@ Helper memory for MagguuBot. Architecture and CI live in `AGENTS.md`.
 - Player FAQ "Ready for WoW-Patch" updated **12.1.5 → 12.1.7** (client Interface `120107`, live 2026-12-02, issue #91; distinct from the addon release tag, still **v12.1.9**). Midnight 12.0 unchanged. Wording uses "WoW-Patch" so 12.1.7 is not read as an addon version (v12.1.7 is an older MagguuUI tag).
 - Retail WowUp Optional: dropped Premade Groups Filter (removed in MagguuUI 2026-11-19). Forever Optional is **7** addons; HandyNotes removed 2026-11-30 (not on Forever). MagguuUI-Forever repo was not touched.
 - Code-Review Low on #135: Setup FAQ no longer lists HandyNotes as a shared companion or says "Forever: Setup wie Retail". Forever has had no HandyNotes import since 2026-11-30.
+- Merged as `a22150d` (#135, 2026-12-03 19:23 Europe/Berlin). Image `ghcr.io/derpsen/magguu-bot` tags `sha-a22150d` and `latest` share digest `sha256:52378a63ee499c8ad9c323f841fe9bc6351d8796247d09099b804b4e1aeb731d` (OCI revision = merge SHA). Cosign verify OK with `docker.yml@refs/heads/main`. Not pulled/deployed here.
 
 ## npm non-major #133 lock sync (2026-12-03)
 
 - Renovate PR #133 (`fast-copy` 4.3.4, `source-map-js` 1.3.0) went red because the lockfile was not updated (`renovate/artifacts` failure; `npm ci` EUSAGE). Lock synced; also bumped `fast-xml-parser` to 5.12.1 and added a `ws` 8.23.1 override so `npm audit` is green (same major, no `npm audit fix --force`). After that, Docker Trivy went red on alpine HIGH CVEs in busybox and libssl3/libcrypto3; bumped `node:26-alpine` digest to 26.14.0 (`0b8e30c`) and refreshed the runtime `apk upgrade` list (still Node major 26). discord.js/`@types/node`/undici locks unchanged.
+- Merged as `a43ad07` (#133). Image tags `sha-a43ad07` and `latest` then shared digest `sha256:1759dd3d75f72a67398e5f3a0e9615a9107ba74e8d9fe39798b8935b19ee5083` (superseded by #135 above).
 
 ## hono 4.13.18 security bump (2026-11-13)
 
