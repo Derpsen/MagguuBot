@@ -4,7 +4,7 @@ Helper memory for MagguuBot. Architecture and CI live in `AGENTS.md`.
 
 ## npm non-major #133 lock sync (2026-12-03)
 
-- Renovate PR #133 (`fast-copy` 4.3.4, `source-map-js` 1.3.0) went red because the lockfile was not updated (`renovate/artifacts` failure; `npm ci` EUSAGE). Lock synced; also bumped `fast-xml-parser` to 5.12.1 and added a `ws` 8.23.1 override so `npm audit` is green (same major, no `npm audit fix --force`). discord.js/`@types/node`/undici locks unchanged.
+- Renovate PR #133 (`fast-copy` 4.3.4, `source-map-js` 1.3.0) went red because the lockfile was not updated (`renovate/artifacts` failure; `npm ci` EUSAGE). Lock synced; also bumped `fast-xml-parser` to 5.12.1 and added a `ws` 8.23.1 override so `npm audit` is green (same major, no `npm audit fix --force`). After that, Docker Trivy went red on alpine HIGH CVEs in busybox and libssl3/libcrypto3; bumped `node:26-alpine` digest to 26.14.0 (`0b8e30c`) and refreshed the runtime `apk upgrade` list (still Node major 26). discord.js/`@types/node`/undici locks unchanged.
 
 ## hono 4.13.18 security bump (2026-11-13)
 

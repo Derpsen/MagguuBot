@@ -1,9 +1,9 @@
 # syntax=docker/dockerfile:1.29
 # ─── Build Stage ─────────────────────────────────
-# node:26-alpine multi-arch index digest (26.12.1, 2026-10-22); Renovate keeps it current via the comment below
+# node:26-alpine multi-arch index digest (26.14.0, 2026-12-01); Renovate keeps it current via the comment below
 # renovate: image=node:26-alpine
 ARG NODE_VERSION=26
-ARG NODE_DIGEST=sha256:6bd9ab43c0ec0190ca7b2d193906cb8b7edf6e7f4afa43ddeccd6452710bffb5
+ARG NODE_DIGEST=sha256:0b8e30cad39525bc7475b098af04fae90f37a981945a51bc129288087ec9129f
 FROM node:${NODE_VERSION}-alpine@${NODE_DIGEST} AS builder
 
 WORKDIR /app
@@ -35,9 +35,10 @@ ARG BUILD_DATE=unknown
 
 WORKDIR /app
 
-# apk upgrade + explicit libexpat/libpng: Trivy HIGH CVE-2026-93990 (libexpat 2.8.5-r0), CVE-2026-46675 (libpng 1.6.59-r0)
+# apk upgrade + explicit packages for Trivy HIGH: CVE-2026-93990 (libexpat), CVE-2026-46675 (libpng),
+# CVE-2026-140044 (busybox 1.37.0-r31), CVE-2026-107494 / CVE-2026-124709 (libssl3/libcrypto3 3.5.9-r1)
 RUN apk upgrade --no-cache \
-    && apk add --no-cache --upgrade tini su-exec fontconfig font-noto font-noto-emoji libssl3 libcrypto3 libexpat libpng \
+    && apk add --no-cache --upgrade tini su-exec fontconfig font-noto font-noto-emoji libssl3 libcrypto3 libexpat libpng busybox busybox-binsh ssl_client \
     && rm -rf /usr/local/lib/node_modules/npm \
               /usr/local/lib/node_modules/corepack \
               /opt/yarn-v1.22.22 \

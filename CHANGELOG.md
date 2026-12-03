@@ -11,6 +11,7 @@ All notable MagguuBot changes. Format loosely follows [Keep a Changelog](https:/
 - docker.yml: the GitHub build-provenance attestation is now also pushed to GHCR (`push-to-registry: true`, same as MagguuUI-Website). Verify commands in README/AGENTS.
 
 ### Changed
+- Deps: `node:26-alpine` digest `6bd9ab4` → `0b8e30c` (Node 26.14.0, same major). Runtime `apk upgrade` also refreshes busybox 1.37.0-r32 and libssl3/libcrypto3 3.5.10-r0 so Docker Trivy (`CRITICAL,HIGH`, ignore-unfixed) is green for CVE-2026-140044, CVE-2026-107494, and CVE-2026-124709.
 - Deps: overrides `fast-copy` 4.3.1 → 4.3.4 and `source-map-js` 1.2.2 → 1.3.0 (non-major). Renovate #133 bumped `package.json` but `renovate/artifacts` failed to update the lockfile, so `npm ci` broke (`EUSAGE`). Lock synced in this PR.
 - Deps: `fast-xml-parser` 5.12.0 → 5.12.1 (non-major; GHSA-7cfw-w2rf-f3jc). Needed so `npm audit --omit=dev` stays green after the lockfile sync.
 - Deps: `ws` override 8.22.0 → 8.23.1 (non-major; GHSA-37g9-w4hg-h9qr). Transitive via `@discordjs/ws` `^8.17.0`; discord.js stays 14.28.0, `@types/node` below 27, undici locks unchanged.
