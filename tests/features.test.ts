@@ -189,21 +189,21 @@ test('pinned FAQ and updates cards keep the current addon install facts', () => 
   assert.match(faqText, /Profile laden/);
   assert.match(faqText, /EXBoss, EXCore/);
   assert.match(faqText, /EllesmereUI, MagguuUI, BigWigs, LittleWigs, Northern Sky, EXBoss, EXCore/);
-  assert.match(faqText, /BugGrabber, BugSack, HandyNotes, HandyNotes MapNotes, MDT, Raider\.IO, Simulationcraft, Talent Tree Tweaks, Whisper Messenger, Waypoint UI, GTFO, Premade Groups Filter, Auctionator, Smart Reminders/);
+  assert.match(faqText, /BugGrabber, BugSack, HandyNotes, HandyNotes MapNotes, MDT, Raider\.IO, Simulationcraft, Talent Tree Tweaks, Whisper Messenger, Waypoint UI, GTFO, Auctionator, Smart Reminders/);
   assert.match(faqText, /Forever \(5\):.*Northern Sky Raid Tools/s);
-  assert.match(faqText, /Forever \(\+8\):.*Auctionator, HandyNotes, Whisper Messenger, Waypoint UI, Talent Tree Tweaks, GTFO, BugSack, BugGrabber/s);
+  assert.match(faqText, /Forever \(\+7\):.*Auctionator, Whisper Messenger, Waypoint UI, Talent Tree Tweaks, GTFO, BugSack, BugGrabber/s);
   assert.equal(/Ellesmere WIM Skin/.test(faqText), false);
   assert.equal(/KeystoneLoot/.test(faqText), false);
   assert.match(faqText, /Ellesmere-Startpopup/);
   assert.match(faqText, /Window & Tooltip Skins/);
   assert.match(faqText, /Edit Mode/);
   assert.match(faqText, /BigWigs, LittleWigs, Northern Sky/);
-  assert.match(faqText, /Premade Groups Filter/);
+  assert.equal(/Premade Groups Filter/.test(faqText), false);
   assert.match(faqText, /11 Client-Sprachen/);
   assert.equal(/Archon-BiS/.test(faqText), false);
   assert.match(faqText, /Optionen/);
   assert.match(faqText, /Changelog/);
-  assert.match(faqText, /Ready for WoW \*\*12\.1\.5\*\*/);
+  assert.match(faqText, /Ready for WoW-Patch \*\*12\.1\.7\*\*/);
   assert.match(faqText, /v12\.1\.9/);
   assert.match(faqText, /WoW Forever/);
   assert.match(faqText, /Midnight \*\*12\.0\*\*/);
@@ -217,8 +217,12 @@ test('pinned FAQ and updates cards keep the current addon install facts', () => 
   assert.equal(/Hide Services/.test(faqText), false);
   assert.match(faqText, /Profile laden nur aktivieren/);
   assert.match(faqText, /Itemlevel \(2P\/4P\)/);
-  assert.match(faqText, /PGF\+Auctionator\+Smart Reminders\+MapNotes/);
-  assert.match(faqText, /Forever: Setup wie Retail/);
+  assert.match(faqText, /Auctionator\+Smart Reminders\+MapNotes/);
+  assert.equal(/PGF\+/.test(faqText), false);
+  assert.match(faqText, /Forever: getrennte Profile/);
+  assert.equal(/Forever: Setup wie Retail/.test(faqText), false);
+  assert.match(faqText, /Retail: Waypoint\/HandyNotes\/TTT\/GTFO\/BugSack/);
+  assert.match(faqText, /Forever ohne HandyNotes-Import seit 30\.11\./);
   assert.match(faqText, /Banner \*\*5×\*\*/);
   assert.match(faqText, /Keybinds, Boost, BigWigs-Leistenstil/);
   assert.match(faqText, /BigWigs-Leistenstil/);
@@ -274,7 +278,7 @@ test('pinned FAQ card shows a supplied addon version instead of the fallback', (
   const faqText = [faq.description, ...(faq.fields ?? []).map((field) => field.value)].join('\n');
   assert.match(faqText, /\*\*v12\.1\.42\*\*/);
   assert.equal(/v12\.1\.9/.test(faqText), false);
-  assert.match(faqText, /Ready for WoW \*\*12\.1\.5\*\*/);
+  assert.match(faqText, /Ready for WoW-Patch \*\*12\.1\.7\*\*/);
 });
 
 test('setup dry-run plans welcome embed rewrites in full mode and skips them in fast mode', () => {
