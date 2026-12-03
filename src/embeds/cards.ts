@@ -303,9 +303,9 @@ export function buildFaqCard(ctx: CardContext): CardPayload {
       value: [
         '`UI-Skalierung?` → `0.58` über Magguu-Profile übernehmen / Magguu Settings',
         '`Tooltip?` → fester Platz, folgt nicht der Maus',
-        '`Setup?` → Magguu-Profile übernehmen = Profile+Settings+Begleiter (Waypoint/HandyNotes/TTT/GTFO/BugSack). Magguu Settings = Overlay/QoL. Profile laden nur aktivieren (kein Neuimport). Setup-Buttons BigWigs/NSRT/EXBoss/Smart Reminders/Whisper Messenger. WowUp Auctionator+Smart Reminders+MapNotes. Forever: Setup wie Retail, getrennte Profile',
+        '`Setup?` → Magguu-Profile übernehmen = Profile+Settings+Begleiter (Retail: Waypoint/HandyNotes/TTT/GTFO/BugSack; Forever ohne HandyNotes-Import seit 30.11.). Magguu Settings = Overlay/QoL. Profile laden nur aktivieren (kein Neuimport). Setup-Buttons BigWigs/NSRT/EXBoss/Smart Reminders/Whisper Messenger. WowUp Auctionator+Smart Reminders+MapNotes. Forever: getrennte Profile',
         '`Skinning?` → NAMEN & FARBEN DualRow (Unit | Party/Raid) + klassenfarbige Keybinds',
-        '`QoL?` → Smart Tab, Keybinds, Boost, BigWigs-Leistenstil, Death-Release, Co-Tank, Stealth/Stance, Spell-Alerts, Itemlevel (2P/4P), Quick Focus, Lautsprecher, AuraBuff CENTER (Retail+Forever). MapNotes mit HandyNotes (Retail Optional; HandyNotes und MapNotes nicht in der Forever-Collection). Retail: Boiling Point, DoT Coverage, Wild Guardian. Targeted Spell Bars ON; MythicCast OFF. Kein TopBar/Hearth/Magguu-FPS',
+        '`QoL?` → Smart Tab, Keybinds, Boost, BigWigs-Leistenstil, Death-Release, Co-Tank, Stealth/Stance, Spell-Alerts, Itemlevel (2P/4P), Quick Focus, Lautsprecher, AuraBuff CENTER (Retail+Forever). MapNotes mit HandyNotes (Retail Optional, nicht Forever). Retail: Boiling Point, DoT Coverage, Wild Guardian. Targeted Spell Bars ON; MythicCast OFF. Kein TopBar/Hearth/Magguu-FPS',
         '`Pre-Releases?` → werden gepostet, aber nicht gepingt',
       ].join('\n'),
     },

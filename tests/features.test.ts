@@ -219,7 +219,10 @@ test('pinned FAQ and updates cards keep the current addon install facts', () => 
   assert.match(faqText, /Itemlevel \(2P\/4P\)/);
   assert.match(faqText, /Auctionator\+Smart Reminders\+MapNotes/);
   assert.equal(/PGF\+/.test(faqText), false);
-  assert.match(faqText, /Forever: Setup wie Retail/);
+  assert.match(faqText, /Forever: getrennte Profile/);
+  assert.equal(/Forever: Setup wie Retail/.test(faqText), false);
+  assert.match(faqText, /Retail: Waypoint\/HandyNotes\/TTT\/GTFO\/BugSack/);
+  assert.match(faqText, /Forever ohne HandyNotes-Import seit 30\.11\./);
   assert.match(faqText, /Banner \*\*5×\*\*/);
   assert.match(faqText, /Keybinds, Boost, BigWigs-Leistenstil/);
   assert.match(faqText, /BigWigs-Leistenstil/);

@@ -7,6 +7,11 @@ Helper memory for MagguuBot. Architecture and CI live in `AGENTS.md`.
 - Compared pinned FAQ / WowUp copy with Derpsen/MagguuUI `origin/main` (`43936d6`, latest tag still **v12.1.9**). Fallback `FALLBACK_ADDON_VERSION = '12.1.9'` stays (no new tag). EllesmereUI host minimum stays **9.0.6+** (TOC `X-EllesmereUI-Min-Version`; live pin 10.0.7 is data, not a raised minimum).
 - Player FAQ "Ready for WoW" updated **12.1.5 → 12.1.7** (TOC Interface `120107`, live 2026-12-02, issue #91). Midnight 12.0 unchanged.
 - Retail WowUp Optional: dropped Premade Groups Filter (removed in MagguuUI 2026-11-19). Forever Optional is **7** addons; HandyNotes removed 2026-11-30 (not on Forever). MagguuUI-Forever repo was not touched.
+- Code-Review Low on #135: Setup FAQ no longer lists HandyNotes as a shared companion or says "Forever: Setup wie Retail". Forever has had no HandyNotes import since 2026-11-30.
+
+## npm non-major #133 lock sync (2026-12-03)
+
+- Renovate PR #133 (`fast-copy` 4.3.4, `source-map-js` 1.3.0) went red because the lockfile was not updated (`renovate/artifacts` failure; `npm ci` EUSAGE). Lock synced; also bumped `fast-xml-parser` to 5.12.1 and added a `ws` 8.23.1 override so `npm audit` is green (same major, no `npm audit fix --force`). After that, Docker Trivy went red on alpine HIGH CVEs in busybox and libssl3/libcrypto3; bumped `node:26-alpine` digest to 26.14.0 (`0b8e30c`) and refreshed the runtime `apk upgrade` list (still Node major 26). discord.js/`@types/node`/undici locks unchanged.
 
 ## hono 4.13.18 security bump (2026-11-13)
 
@@ -426,5 +431,5 @@ Base commit f72984a / admin-split on `refactor/admin-router-split` (2026-11-11, 
 ## MagguuUI v12.1.9 Forever QoL parity (2026-11-09, Marco via Buddy)
 
 - Source: MagguuUI tag `v12.1.9` (2026-11-08) README/CHANGELOG/AGENTS. Live release, not draft.
-- Player FAQ / pinned install card: Ready for WoW 12.1.7, also Forever; Tools unlock = EllesmereUI banner 5× (not 10×); Forever Retail/Optional packs listed separately; QoL names Smart Tab, class keybinds, Boost, MagguuUI BigWigs bar style, MapNotes import with HandyNotes (Retail Optional; HandyNotes/MapNotes not in the Forever collection).
+- Player FAQ / pinned install card: Ready for WoW 12.1.7, also Forever; Tools unlock = EllesmereUI banner 5× (not 10×); Forever Retail/Optional packs listed separately; QoL names Smart Tab, class keybinds, Boost, MagguuUI BigWigs bar style; MapNotes/HandyNotes import is Retail Optional only — Forever has had no HandyNotes import since 2026-11-30.
 - Never name Zygor or RXP in public Bot answers, FAQ, website or changelog.
