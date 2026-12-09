@@ -4,11 +4,9 @@ Discord bot for the download side of a media homelab. Receives webhooks from **S
 
 Designed to replace Notifiarr with something you own end-to-end — no third-party service in the loop.
 
-## Agent rules
+## Agent workflow
 
-For automated helpers (Grok Bot / Buddy): start with `AGENTS.md`.
-Buddy is the single front door; clear in-scope fixes may push/merge to `main` under
-the hub standing order (no force-push; tags need an explicit release ask).
+Use Hermes for automated coding assistance. Before editing, check the current branch and working tree, then follow the repository's current instructions and verification gates. Do not force-push, create release tags, or commit/push/merge unless Marco explicitly asks.
 
 ## Features
 
