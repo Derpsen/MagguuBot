@@ -4,12 +4,16 @@ Helper memory for MagguuBot. Architecture and CI live in `AGENTS.md`.
 
 ## MagguuUI v12.1.10 release (2026-12-03)
 
-- MagguuUI addon live **v12.1.10** (tagged 2026-12-03; was v12.1.9 from 2026-11-08). `FALLBACK_ADDON_VERSION` is `12.1.10`; the FAQ card reads the announced-tag cache first. Ready for WoW-Patch 12.1.7, EllesmereUI 10, Retail and WoW Forever in one package.
+- MagguuUI addon live **v12.1.10** (tagged 2026-12-03; previous release 12.1.9 from 2026-11-08). `FALLBACK_ADDON_VERSION` is `12.1.10`; the FAQ card reads the announced-tag cache first. Ready for WoW-Patch 12.1.7, EllesmereUI 10, Retail and WoW Forever in one package.
+
+## Version-check docs drift (2026-12-10)
+
+- Scheduled version-check on `a99a903` (2026-12-09 22:22 Europe/Berlin) failed: `scripts/check-versions.mjs` compares every `vX.Y.Z` on a docs line that also contains a claim word (live/latest/current/reference/known) with the MagguuUI Latest release, now **v12.1.10** (2026-12-03 21:56 Europe/Berlin). Older dated AGENTS.md/MEMORY.md bullets kept their historical addon version; only the claim words on those lines were reworded. `FALLBACK_ADDON_VERSION` in `src/utils/addon-version.ts` was already `12.1.10` (unchanged).
 
 ## Addon facts sync vs MagguuUI main (2026-12-03)
 
-- Compared pinned FAQ / WowUp copy with Derpsen/MagguuUI `origin/main` (`43936d6`, latest tag still **v12.1.9**). Fallback `FALLBACK_ADDON_VERSION = '12.1.9'` stays (no new tag). EllesmereUI host minimum stays **9.0.6+** (TOC `X-EllesmereUI-Min-Version`; live pin 10.0.7 is data, not a raised minimum).
-- Player FAQ "Ready for WoW-Patch" updated **12.1.5 → 12.1.7** (client Interface `120107`, live 2026-12-02, issue #91; distinct from the addon release tag, still **v12.1.9**). Midnight 12.0 unchanged. Wording uses "WoW-Patch" so 12.1.7 is not read as an addon version (v12.1.7 is an older MagguuUI tag).
+- Compared pinned FAQ / WowUp copy with Derpsen/MagguuUI `origin/main` (`43936d6`, tag at that time still **v12.1.9**). Fallback `FALLBACK_ADDON_VERSION = '12.1.9'` stays (no new tag). EllesmereUI host minimum stays **9.0.6+** (TOC `X-EllesmereUI-Min-Version`; data pin 10.0.7 is not a raised minimum).
+- Player FAQ "Ready for WoW-Patch" updated **12.1.5 → 12.1.7** (client Interface `120107`, released 2026-12-02, issue #91; distinct from the addon release tag, then still **v12.1.9**). Midnight 12.0 unchanged. Wording uses "WoW-Patch" so 12.1.7 is not read as an addon version (v12.1.7 is an older MagguuUI tag).
 - Retail WowUp Optional: dropped Premade Groups Filter (removed in MagguuUI 2026-11-19). Forever Optional is **7** addons; HandyNotes removed 2026-11-30 (not on Forever). MagguuUI-Forever repo was not touched.
 - Code-Review Low on #135: Setup FAQ no longer lists HandyNotes as a shared companion or says "Forever: Setup wie Retail". Forever has had no HandyNotes import since 2026-11-30.
 - Merged as `a22150d` (#135, 2026-12-03 19:23 Europe/Berlin). Image `ghcr.io/derpsen/magguu-bot` tags `sha-a22150d` and `latest` share digest `sha256:52378a63ee499c8ad9c323f841fe9bc6351d8796247d09099b804b4e1aeb731d` (OCI revision = merge SHA). Cosign verify OK with `docker.yml@refs/heads/main`. Not pulled/deployed here.
@@ -158,7 +162,7 @@ Helper memory for MagguuBot. Architecture and CI live in `AGENTS.md`.
 ## MagguuUI product facts (2026-10-05)
 
 - EllesmereUI TOC min **9.0.6+**; live host **9.2.9**; Magguu Ellesmere bake is **dump-based**.
-- Release notes reference **v12.1.9** (latest MagguuUI tag).
+- Release notes pointed at **v12.1.9** (MagguuUI tag at that time).
 - Four sibling AddOns: MagguuUI / MagguuUI_Data / MagguuUI_EUI / MagguuUI_Media (all enabled).
 - Gold **Magguu-Profile übernehmen** (EN: Apply Magguu profiles) = Magguu profiles + Magguu Settings + companions. **Magguu Settings** = overlay/QoL/fonts/scale/chat only (no re-import). **Load profiles** = activate Magguu profiles; no re-import except a missing companion once; class layouts per character. Setup buttons: BigWigs, Northern Sky, EXBoss, Smart Reminders, Whisper Messenger.
 - Player-facing FAQ/welcome never says bake, dump, or recapture.
@@ -202,7 +206,7 @@ Helper memory for MagguuBot. Architecture and CI live in `AGENTS.md`.
 
 ## 2026-10-12 Facts refresh
 
-- MagguuUI addon live **v12.1.9** (since 2026-11-08).
+- MagguuUI addon version then **v12.1.9** (since 2026-11-08).
 - Container runs as **uid 99** (entrypoint drops to `PUID=99`/`PGID=100` via su-exec; `PUID=0` keeps root). Images are signed with **Cosign keyless** (GitHub OIDC) in `docker.yml`.
 - **WIM is removed** everywhere. Whisper Messenger is the whisper chat in embeds/FAQ. Player button: **Apply Magguu profiles**.
 - Node: `engines.node >=26`, Node 26 live (Marco approved 2026-10-16); Active LTS 'Lithium' since 2026-10-28.
@@ -211,7 +215,7 @@ Helper memory for MagguuBot. Architecture and CI live in `AGENTS.md`.
 
 - Helpers (renamed again 2026-10-16, IDs unchanged): "Website" = MagguuUI-Website only; "Bot & Dashboard" = MagguuBot + Magguu-Dashboard; "Addon (Lua)" = addon Lua; "Code-Review" = review on request; "Release" = releases/Tag-Gate; "Unraid & Server" = Unraid; Buddy = front door. Former names: Webcraft, Botsmith, Luaforge, Sentinel, Launchpad, Homebase. Captain and all group chats/rooms were deleted 2026-10-16; Buddy contacts helpers directly; Notion holds only rules and the daily Docs-Abgleich log.
 - Buddy makes small MagguuUI-Website design/text changes directly; bigger work goes to the helpers. Since 2026-10-12 helpers and Buddy push directly to `main` (no PRs, no pre-review); Buddy reviews commits afterwards; after a green Docker publish the no-AI Unraid pull/test script (`magguu-pull`, rollback on failure) pulls the new image.
-- Addon live **v12.1.9**. "Split names" options are becoming "Two-tone unit-frame names" / "Two-tone party and raid names" (MagguuUI PR #30; `SPLIT_NAMES` keys unchanged): half the name in the default color, half in the class color.
+- Addon version then **v12.1.9**. "Split names" options are becoming "Two-tone unit-frame names" / "Two-tone party and raid names" (MagguuUI PR #30; `SPLIT_NAMES` keys unchanged): half the name in the default color, half in the class color.
 - Website live `sha-d8e734a` (digest `sha256:516f6c21…`, 2026-10-14: admin restyle, admin save clears cache, `/admin/content` shows a page list) — superseded: live since 2026-10-14 late evening is `sha-5db94ed` (digest `sha256:abfe0d1d…`, 12.1.8 changelog notes; superseded 2026-10-17 by `sha-6dc9870`, build id `da0941f8`, Node 26); legal notice = "free, non-commercial project operated from Switzerland" + `contact@magguu.xyz` (no name, no address).
 - Unchanged: WIM removed, Whisper Messenger used; "Apply Magguu profiles"; Node 26 live; TS 7 released 2026-10-26 (native `tsc` via `@typescript/native`; `typescript` stays the TS 6 API shim for vue-tsc), h3 2 locked (Website only); @types/node 26 released 2026-10-26; uid 99 + Cosign; `engines.node >=26`; no tags without Marco's yes; never remove third-party author names.
 
@@ -431,11 +435,11 @@ Base commit f72984a / admin-split on `refactor/admin-router-split` (2026-11-11, 
 
 ## 2026-11-08 MagguuUI release
 
-- MagguuUI addon live **v12.1.9**: Retail and WoW Forever in one package with one shared changelog. FAQ and tag copy name v12.1.9 as the latest release.
+- MagguuUI addon version then **v12.1.9**: Retail and WoW Forever in one package with one shared changelog. FAQ and tag copy named v12.1.9 as the release of that date.
 - Forever WowUp packs (MagguuUI main, 2026-11-30): Starter EllesmereUI, MagguuUI, BigWigs, LittleWigs, Northern Sky Raid Tools; Optional Auctionator, Whisper Messenger, Waypoint UI, Talent Tree Tweaks, GTFO, BugSack, BugGrabber (HandyNotes removed 2026-11-30, not on Forever). EllesmereUI fixture/gate 9.8.2; Tools under Patch Notes after reveal; Raid Tools from bake.
 
 ## MagguuUI v12.1.9 Forever QoL parity (2026-11-09, Marco via Buddy)
 
-- Source: MagguuUI tag `v12.1.9` (2026-11-08) README/CHANGELOG/AGENTS. Live release, not draft.
-- Player FAQ / pinned install card: addon version from cache/fallback (currently v12.1.9), Ready for WoW-Patch 12.1.7, also Forever; Tools unlock = EllesmereUI banner 5× (not 10×); Forever Retail/Optional packs listed separately; QoL names Smart Tab, class keybinds, Boost, MagguuUI BigWigs bar style; MapNotes/HandyNotes import is Retail Optional only — Forever has had no HandyNotes import since 2026-11-30.
+- Source: MagguuUI tag `v12.1.9` (2026-11-08) README/CHANGELOG/AGENTS. Published release, not draft.
+- Player FAQ / pinned install card: addon version from cache/fallback (then v12.1.9), Ready for WoW-Patch 12.1.7, also Forever; Tools unlock = EllesmereUI banner 5× (not 10×); Forever Retail/Optional packs listed separately; QoL names Smart Tab, class keybinds, Boost, MagguuUI BigWigs bar style; MapNotes/HandyNotes import is Retail Optional only — Forever has had no HandyNotes import since 2026-11-30.
 - Never name Zygor or RXP in public Bot answers, FAQ, website or changelog.
