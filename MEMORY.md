@@ -10,6 +10,13 @@ Helper memory for MagguuBot. Architecture and CI live in `AGENTS.md`.
 
 - Scheduled version-check on `a99a903` (2026-12-09 22:22 Europe/Berlin) failed: `scripts/check-versions.mjs` compares every `vX.Y.Z` on a docs line that also contains a claim word (live/latest/current/reference/known) with the MagguuUI Latest release, now **v12.1.10** (2026-12-03 21:56 Europe/Berlin). Older dated AGENTS.md/MEMORY.md bullets kept their historical addon version; only the claim words on those lines were reworded. `FALLBACK_ADDON_VERSION` in `src/utils/addon-version.ts` was already `12.1.10` (unchanged).
 
+## css-what advisories: main ci/Quality red, Scorecard alert #142 (2026-12-11)
+
+- Linked run 48669393652 (scheduled 2026-12-11 00:08 Europe/Berlin, main `2667857`) is **version-check**, conclusion **success** (expected 12.1.10, 0 mismatches). The red main runs are Quality 48492093522 (step `osv-scanner`) and ci 48492093279 (step `npm audit --omit=dev`), both push on `2667857`, 2026-12-10 08:01 Europe/Berlin.
+- Same cause in both: `css-what` 6.2.2 (via cheerio 1.2.0 / cheerio-select 2.1.0 / css-select 5.2.2), medium GHSA-2xp8-p559-r942, GHSA-4x64-245j-54h4, GHSA-9j36-46c5-8qff (published 2026-12-10). npm audit counts 4 moderate because cheerio, cheerio-select and css-select depend on the vulnerable css-what. No other failing step in those runs.
+- Patched only in css-what 8.1.0 (major, ESM-only); `npm audit fix --force` would downgrade to cheerio 0.22.0. **No css-what override** until Marco agrees.
+- Code scanning open alerts 7 → 8: new **#142** Scorecard `VulnerabilitiesID` (high, created 2026-12-10 08:01 Europe/Berlin, commit `2667857`) lists the same three css-what GHSAs. Not fixed for the same reason. The other 7 open alerts are CodeQL `js/clear-text-logging` from 2026-11-23.
+
 ## Addon facts sync vs MagguuUI main (2026-12-03)
 
 - Compared pinned FAQ / WowUp copy with Derpsen/MagguuUI `origin/main` (`43936d6`, tag at that time still **v12.1.9**). Fallback `FALLBACK_ADDON_VERSION = '12.1.9'` stays (no new tag). EllesmereUI host minimum stays **9.0.6+** (TOC `X-EllesmereUI-Min-Version`; data pin 10.0.7 is not a raised minimum).
