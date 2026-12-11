@@ -1,1 +1,6 @@
-# tools/drift-allow.txt (MagguuBot) - currently empty: no hits outside AGENTS/MEMORY/CHANGELOG/tests/tools (all handled by built-in skip/negation rules).
+# tools/drift-allow.txt (MagguuBot)
+# docs/** is a public drift path (zero tolerance). These two files are the
+# verbatim AGENTS.md / MEMORY.md history and must stay byte-identical, so the
+# whole file is allowed. Do not widen this to other docs.
+docs/AGENTS-ARCHIVE.md
+docs/MEMORY-ARCHIVE.md
