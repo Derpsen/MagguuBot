@@ -18,7 +18,7 @@ Helper memory for MagguuBot. Guards, channels, and commands are in `AGENTS.md`. 
 
 ## Open
 
-- css-what 6.2.2 via cheerio 1.2.0: GHSA-2xp8-p559-r942, GHSA-4x64-245j-54h4, GHSA-9j36-46c5-8qff (published 2026-12-10). Patched only in css-what 8.1.0 (major, ESM-only). No override until Marco agrees. `npm audit fix --force` would downgrade cheerio. Scorecard alert #142 is those three advisories. As of 2026-12-11 the other open code-scanning alerts were seven CodeQL `js/clear-text-logging` findings from 2026-11-23. Not re-counted in this slimming.
+- css-what is overridden to 8.1.0 (Marco 2026-12-12, GHSA-2xp8-p559-r942, GHSA-4x64-245j-54h4, GHSA-9j36-46c5-8qff). cheerio stays 1.2.0; css-select stays 5.2.2. No other major. Do not run `npm audit fix --force` (it would downgrade cheerio).
 - `downloads` as team-only is still Marco's decision. It stays visible to Plex-User. Removing CREATE_INSTANT_INVITE from `@everyone` is not in the default role plan.
 - `parseDuration` bugs stay pinned, behaviour unchanged: remindme can return Infinity; none of the three parsers caps the result; remindme treats `5ms` as 5 minutes. A fix updates `tests/parse-duration.test.ts` in the same change. Do not unify the copies until then, or until a fourth copy exists.
 - An empty announced-tag cache makes the FAQ card use the shipped fallback with no log. The pinned Discord card is rewritten on the next card rollout, not when a tag is announced.
