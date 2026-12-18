@@ -21,4 +21,6 @@ test('CI keeps the typecheck job on docs-only diffs and skips npm only then', ()
   assert.equal(src.includes('paths-ignore:'), false);
   assert.match(src, /python3 tools\/ci-docs-only\.py/);
   assert.match(src, /if: steps\.scope\.outputs\.docs_only != 'true'/);
+  assert.match(src, /EVENT_NAME: \$\{\{ github\.event_name \}\}/);
+  assert.equal(src.includes('"${{ github.'), false);
 });
