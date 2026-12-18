@@ -5,6 +5,7 @@ import { welcomeMessages } from '../db/schema.js';
 import { loadAnnouncedTags } from './addon-release-poller.js';
 import { commandIndex, resolveChannelRefs, type CardContext, type CommandInfo } from '../embeds/cards.js';
 import { resolveAddonVersion } from '../utils/addon-version.js';
+import { warnAddonVersionFallback } from '../utils/addon-version-log.js';
 import { auditMessages, type AuditFinding, type AuditMessage } from '../utils/card-audit.js';
 import { ARCHIVE_CATEGORY_NAME } from './server-layout.js';
 import { listTicketCategories } from './ticket-categories.js';
@@ -50,7 +51,7 @@ export async function cardContextForGuild(guild: Guild, layoutIds: Record<string
     channels: resolveChannelRefs(layoutIds, activeChannelIds(guild)),
     commands: await guildCommandIndex(guild),
     ticketCategories: listTicketCategories(),
-    addonVersion: resolveAddonVersion(loadAnnouncedTags()),
+    addonVersion: resolveAddonVersion(loadAnnouncedTags(), warnAddonVersionFallback),
   };
 }
 

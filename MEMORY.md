@@ -21,7 +21,7 @@ Helper memory for MagguuBot. Guards, channels, and commands are in `AGENTS.md`. 
 - css-what is overridden to 8.1.0 (Marco 2026-12-12, GHSA-2xp8-p559-r942, GHSA-4x64-245j-54h4, GHSA-9j36-46c5-8qff). cheerio stays 1.2.0; css-select stays 5.2.2. No other major. Do not run `npm audit fix --force` (it would downgrade cheerio).
 - `downloads` as team-only is still Marco's decision. It stays visible to Plex-User. Removing CREATE_INSTANT_INVITE from `@everyone` is not in the default role plan.
 - `parseDuration` bugs stay pinned, behaviour unchanged: remindme can return Infinity; none of the three parsers caps the result; remindme treats `5ms` as 5 minutes. A fix updates `tests/parse-duration.test.ts` in the same change. Do not unify the copies until then, or until a fourth copy exists.
-- An empty announced-tag cache makes the FAQ card use the shipped fallback with no log. The pinned Discord card is rewritten on the next card rollout, not when a tag is announced.
+- An empty announced-tag cache still uses the shipped FAQ fallback, and the card text stays unchanged. The readers log one warning (`announced-tag cache has no usable version`).
 - No live check has been run for members who still hold a dangerous Raider.IO role from before the allowlist. A read-only `/rio-config pruefen` was only proposed.
 - Archive dry-run extras (an explicit found/not-found line, skipping obfuscated channels) are not built. Channel deletion still needs Marco's yes. The 2026-11-02 dry-run found nothing left to delete.
 - Discord admin smoke without a session is **BLOCK**, never a guessed success.

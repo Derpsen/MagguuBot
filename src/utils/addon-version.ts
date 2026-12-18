@@ -24,12 +24,16 @@ export function formatAddonVersion(raw: string | null | undefined): string | nul
  * Prefer the most recently announced well-formed tag; otherwise the shipped fallback.
  * `cachedTags` is oldest-first (the poller appends new tags at the end).
  */
-export function resolveAddonVersion(cachedTags: readonly string[] = []): string {
+export function resolveAddonVersion(
+  cachedTags: readonly string[] = [],
+  warn?: (message: string) => void,
+): string {
   for (let i = cachedTags.length - 1; i >= 0; i--) {
     const tag = formatAddonVersion(cachedTags[i]);
     if (tag) return tag;
   }
   const fallback = formatAddonVersion(FALLBACK_ADDON_VERSION);
   if (!fallback) throw new Error('FALLBACK_ADDON_VERSION is not a major.minor.patch value');
+  warn?.('announced-tag cache has no usable version; FAQ card keeps the shipped fallback');
   return fallback;
 }

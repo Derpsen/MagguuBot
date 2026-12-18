@@ -25,6 +25,23 @@ test('resolveAddonVersion uses the last well-formed announced tag, else the ship
   assert.equal(resolveAddonVersion(['v12.1.8', 'skip-me', '12.1.11']), 'v12.1.11');
 });
 
+test('an empty announced-tag cache warns once and still returns the shipped fallback', () => {
+  const warnings: string[] = [];
+  const warn = (message: string) => { warnings.push(message); };
+  assert.equal(resolveAddonVersion([], warn), `v${FALLBACK_ADDON_VERSION}`);
+  assert.equal(resolveAddonVersion(['not-a-tag'], warn), `v${FALLBACK_ADDON_VERSION}`);
+  assert.equal(warnings.length, 2);
+  assert.equal(resolveAddonVersion(['12.1.11'], warn), 'v12.1.11');
+  assert.equal(warnings.length, 2);
+});
+
+test('announced-tag readers pass the fallback warning through', () => {
+  for (const rel of ['../src/discord/card-context.ts', '../src/rollout/live.ts']) {
+    const src = readFileSync(new URL(rel, import.meta.url), 'utf8');
+    assert.match(src, /resolveAddonVersion\(loadAnnouncedTags\(\), warnAddonVersionFallback\)/);
+  }
+});
+
 test('pinned FAQ source has no addon version v-token (version-check scans every src/ literal)', () => {
   const src = readFileSync(new URL('../src/embeds/cards.ts', import.meta.url), 'utf8');
   assert.equal(/\bv(\d+\.\d+\.\d+)\b/.test(src), false);
