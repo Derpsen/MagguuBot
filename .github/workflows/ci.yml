@@ -26,21 +26,50 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+      - name: Detect docs-only diff
+        id: scope
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          BASE_REF: ${{ github.base_ref }}
+          BEFORE_SHA: ${{ github.event.before }}
+        run: |
+          set -eu
+          docs=false
+          if [ "$EVENT_NAME" = "pull_request" ]; then
+            git fetch --no-tags --depth=1 origin "$BASE_REF"
+            list=$(git diff --name-only FETCH_HEAD HEAD)
+          elif [ -n "$BEFORE_SHA" ] && [ "$BEFORE_SHA" != "0000000000000000000000000000000000000000" ]; then
+            git fetch --no-tags --depth=1 origin "$BEFORE_SHA"
+            list=$(git diff --name-only FETCH_HEAD HEAD)
+          else
+            list=""
+          fi
+          if [ -n "$list" ] && printf '%s\n' "$list" | python3 tools/ci-docs-only.py; then
+            docs=true
+          fi
+          echo "docs_only=$docs" >> "$GITHUB_OUTPUT"
       - name: Set up Node.js
+        if: steps.scope.outputs.docs_only != 'true'
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: ${{ matrix.node }}
           cache: npm
       # Full install so better-sqlite3 and @napi-rs/canvas resolve/build their native bindings.
       - run: npm ci
+        if: steps.scope.outputs.docs_only != 'true'
       - name: Native module smoke (better-sqlite3, @napi-rs/canvas)
+        if: steps.scope.outputs.docs_only != 'true'
         run: |
           node -e "const D=require('better-sqlite3');const d=new D(':memory:');console.log('better-sqlite3', d.prepare('select sqlite_version() v').get().v);d.close()"
           node -e "const {createCanvas}=require('@napi-rs/canvas');const c=createCanvas(8,8);c.getContext('2d').fillRect(0,0,8,8);console.log('@napi-rs/canvas png bytes', c.toBuffer('image/png').length)"
       - run: npm audit --omit=dev
+        if: steps.scope.outputs.docs_only != 'true'
       - run: npm run typecheck
+        if: steps.scope.outputs.docs_only != 'true'
       - run: npm test
+        if: steps.scope.outputs.docs_only != 'true'
       - run: npm run build
+        if: steps.scope.outputs.docs_only != 'true'
 
   alarm:
     name: failure alarm

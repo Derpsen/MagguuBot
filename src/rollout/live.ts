@@ -11,6 +11,7 @@ import { listTicketCategories } from '../discord/ticket-categories.js';
 import { ARCHIVE_CATEGORY_NAME } from '../discord/server-layout.js';
 import { commandIndex, resolveChannelRefs, type CardContext } from '../embeds/cards.js';
 import { resolveAddonVersion } from '../utils/addon-version.js';
+import { warnAddonVersionFallback } from '../utils/addon-version-log.js';
 import { expectedChannelName } from '../utils/routing.js';
 import type { LiveMessage, TrackedCard, TransientTable } from './cards-plan.js';
 import { isNewRef, planRollout, type GuildSnapshot } from './plan.js';
@@ -166,7 +167,7 @@ export async function collectLive(rest: DiscordRest, view: GuildView, scanLimit:
 }
 
 export function cardContext(view: GuildView, commands: CardContext['commands']): CardContext {
-  return { channels: resolveChannelRefs(view.layoutIds, view.activeIds), commands, ticketCategories: listTicketCategories(), addonVersion: resolveAddonVersion(loadAnnouncedTags()) };
+  return { channels: resolveChannelRefs(view.layoutIds, view.activeIds), commands, ticketCategories: listTicketCategories(), addonVersion: resolveAddonVersion(loadAnnouncedTags(), warnAddonVersionFallback) };
 }
 
 /** Target channel per key: the layout channel that carries it (the state --apply establishes). */
