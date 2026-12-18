@@ -9,7 +9,7 @@ rl() { sh tools/run-limited.sh "$@"; }
 echo "[pre-push] drift guard"; rl 120 python3 tools/magguu-drift.py --repo bot --allow tools/drift-allow.txt
 echo "[pre-push] docs drift"; rl 60 bash tools/docs-drift.sh; rl 60 python3 tools/docs-sync.py
 echo "[pre-push] npm run typecheck"; rl 600 npm run typecheck
-echo "[pre-push] npm test"; rl 900 npm test
+echo "[pre-push] tests"; rl 900 node --import tsx --test --test-concurrency=2 tests/*.test.ts
 if command -v actionlint >/dev/null 2>&1; then
   echo "[pre-push] actionlint"; rl 120 actionlint .github/workflows/*.yml
 else echo "[pre-push] WARNING: actionlint not installed, skipping" >&2; fi

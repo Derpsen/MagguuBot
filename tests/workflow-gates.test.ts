@@ -1,0 +1,24 @@
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { test } from 'node:test';
+
+test('weekly and manual Trivy rebuild the runtime stage without widening the severity gate', () => {
+  const src = readFileSync(new URL('../.github/workflows/docker-scan.yml', import.meta.url), 'utf8');
+  assert.match(src, /no-cache-filters: \$\{\{ github\.event_name != 'pull_request' && 'runtime' \|\| '' \}\}/);
+  assert.match(src, /severity: CRITICAL,HIGH/);
+  assert.equal(src.includes('limit-severities-for-sarif'), false);
+});
+
+test('pre-push tests stay limited to two concurrent files', () => {
+  const src = readFileSync(new URL('../.githooks/pre-push', import.meta.url), 'utf8');
+  assert.match(src, /node --import tsx --test --test-concurrency=2 tests\/\*\.test\.ts/);
+  assert.equal(/rl 900 npm test/.test(src), false);
+});
+
+test('CI keeps the typecheck job on docs-only diffs and skips npm only then', () => {
+  const src = readFileSync(new URL('../.github/workflows/ci.yml', import.meta.url), 'utf8');
+  assert.match(src, /name: typecheck \(node \$\{\{ matrix\.node \}\}\)/);
+  assert.equal(src.includes('paths-ignore:'), false);
+  assert.match(src, /python3 tools\/ci-docs-only\.py/);
+  assert.match(src, /if: steps\.scope\.outputs\.docs_only != 'true'/);
+});
