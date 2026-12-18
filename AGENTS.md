@@ -17,7 +17,7 @@ Dated history (waves, digests, rollback branches) is in `docs/AGENTS-ARCHIVE.md`
 ## Working rules
 
 - Small diffs. Never publish unrelated dirty work. Never commit `.env` (except `.env.example`), secrets, `data/`, or `dist/`. Never expose port 3000. Never skip shared-secret auth. Never compare the webhook token with `===`.
-- Local runs: `tools/run-limited.sh` (nice 19, own session, child sweep; 124/137 = limit). No automated watch mode. `npm run dev` is manual. Afterwards no leftover node, tsx, bwrap, or mut/rv temps. Do not touch `~/bin/kill-stuck-tests.sh`. Pre-push: drift 120 s, typecheck 600 s, tests 900 s.
+- Local runs: `tools/run-limited.sh` (nice 19, own session, child sweep; 124/137 = limit). No automated watch mode. `npm run dev` is manual. Afterwards no leftover node, tsx, bwrap, or mut/rv temps. Do not touch `~/bin/kill-stuck-tests.sh`. Pre-push tests use `--test-concurrency=2` (limits: drift 120 s, typecheck 600 s, tests 900 s). A docs-only diff still runs the `typecheck (node 26)` job and skips npm. Weekly and manual Trivy rebuild the `runtime` image stage. `node tools/override-drift.mjs <ref>` prints override differences and does not merge.
 - Straight to `main`. No pull request, no pre-review, no force-push. Identity Derpsen / `184863268+Derpsen@users.noreply.github.com`. Only Renovate pull requests are merged, locally with `gh pr merge --squash --delete-branch`. No cloud agent for dependency updates. A MagguuUI tag needs Marco's yes for that release.
 - WowUp or copy changes update `AGENTS.md` and `MEMORY.md` with Website and Magguu-Dashboard the same round. That is not a tag.
 
