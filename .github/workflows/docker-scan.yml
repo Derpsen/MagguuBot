@@ -1,13 +1,10 @@
 name: Docker security scan
 
 on:
+  # No paths filter: "image scan gate" is a required check and must report on every PR.
+  # The changes job decides whether the image is actually built and scanned.
   pull_request:
     branches: [main]
-    paths:
-      - Dockerfile
-      - .dockerignore
-      - package.json
-      - package-lock.json
   schedule:
     - cron: "0 6 * * 1"
   workflow_dispatch:
@@ -16,7 +13,37 @@ permissions:
   contents: read
 
 jobs:
+  changes:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      image: ${{ steps.diff.outputs.image }}
+    steps:
+      - name: Checkout repository
+        if: github.event_name == 'pull_request'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+
+      - name: Detect image inputs
+        id: diff
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+        run: |
+          set -eu
+          image=true
+          if [ "$EVENT_NAME" = "pull_request" ]; then
+            # HEAD is the PR merge commit; HEAD^1 is the current main tip.
+            if ! git diff --name-only HEAD^1 HEAD | grep -qxE 'Dockerfile|\.dockerignore|package\.json|package-lock\.json'; then
+              image=false
+            fi
+          fi
+          echo "image=$image" >> "$GITHUB_OUTPUT"
+
   scan:
+    needs: changes
+    if: needs.changes.outputs.image == 'true'
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -40,8 +67,9 @@ jobs:
           tags: scan-target:latest
           cache-from: type=gha
           cache-to: type=gha,mode=max
-          # Schedule and manual runs rebuild the apk layer. Pull requests keep the cache.
-          no-cache-filters: ${{ github.event_name != 'pull_request' && 'runtime' || '' }}
+          # Always rebuild the runtime stage (apk upgrade), so a cached old apk layer
+          # can never fail a PR with findings that a fresh build no longer has.
+          no-cache-filters: runtime
 
       - name: Run Trivy
         uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
@@ -59,3 +87,20 @@ jobs:
         with:
           sarif_file: trivy-results.sarif
           category: trivy-docker
+
+  gate:
+    name: image scan gate
+    needs: [changes, scan]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Require a passing scan when image inputs changed
+        env:
+          CHANGES: ${{ needs.changes.result }}
+          SCAN: ${{ needs.scan.result }}
+        run: |
+          set -eu
+          echo "changes=$CHANGES scan=$SCAN"
+          [ "$CHANGES" = "success" ] || exit 1
+          case "$SCAN" in success|skipped) exit 0 ;; *) exit 1 ;; esac

@@ -17,7 +17,7 @@ Dated history (waves, digests, rollback branches) is in `docs/AGENTS-ARCHIVE.md`
 ## Working rules
 
 - Small diffs. Never publish unrelated dirty work. Never commit `.env` (except `.env.example`), secrets, `data/`, or `dist/`. Never expose port 3000. Never skip shared-secret auth. Never compare the webhook token with `===`.
-- Local runs: `tools/run-limited.sh` (nice 19, own session, child sweep; 124/137 = limit). No automated watch mode. `npm run dev` is manual. Afterwards no leftover node, tsx, bwrap, or mut/rv temps. Do not touch `~/bin/kill-stuck-tests.sh`. Pre-push tests use `--test-concurrency=2` (limits: drift 120 s, typecheck 600 s, tests 900 s). A docs-only diff still runs the `typecheck (node 26)` job and skips npm. Weekly and manual Trivy rebuild the `runtime` image stage. `node tools/override-drift.mjs <ref>` prints override differences and does not merge.
+- Local runs: `tools/run-limited.sh` (nice 19, own session, child sweep; 124/137 = limit). No automated watch mode. `npm run dev` is manual. Afterwards no leftover node, tsx, bwrap, or mut/rv temps. Do not touch `~/bin/kill-stuck-tests.sh`. Pre-push tests use `--test-concurrency=2` (limits: drift 120 s, typecheck 600 s, tests 900 s). A docs-only diff still runs the `typecheck (node 26)` job and skips npm. Trivy always rebuilds the `runtime` image stage (no stale apk cache findings). `image scan gate` runs on every PR and only builds and scans when `Dockerfile`, `.dockerignore`, `package.json` or `package-lock.json` changed. `node tools/override-drift.mjs <ref>` prints override differences and does not merge.
 - Straight to `main`. No pull request, no pre-review, no force-push. Identity Derpsen / `184863268+Derpsen@users.noreply.github.com`. Only Renovate pull requests are merged, locally with `gh pr merge --squash --delete-branch`. No cloud agent for dependency updates. A MagguuUI tag needs Marco's yes for that release.
 - WowUp or copy changes update `AGENTS.md` and `MEMORY.md` with Website and Magguu-Dashboard the same round. That is not a tag.
 
@@ -29,7 +29,7 @@ Overrides, inside parent ranges: esbuild 0.28.2; undici 6.29.1 (discord.js, `@di
 
 Renovate is the only updater (Dependabot version updates are retired). Age gate 3 days; security PRs bypass it; lockfile maintenance never automerges. Automerge is a green pull request, never a bare branch: patch/pin/digest and non-0.x minor only. Majors never automerge. Locks: discord.js `<15`, `@types/node` `<27` (on 26), undici `<8`. h3 2 and js-yaml 5 are absent here and stay locked (Marco's yes). satori is absent. Node majors are manual. Keep `# renovate: image=node:26-alpine` next to the Dockerfile ARG lines. Shared rule changes also update `docs/templates/renovate/renovate.base.json`.
 
-Actions are one line: full SHA pin plus version comment. CodeQL init and analyze share one commit SHA; merge the sister pin before calling main green. Scorecard upload-sarif SHA matches CodeQL. Rulesets: no force-push or deletion of main; required checks `typecheck (node 26)`, `quality`, `drift guard`, `Analyze (javascript-typescript)` (admin bypass); `refs/tags/v*` admins only.
+Actions are one line: full SHA pin plus version comment. CodeQL init and analyze share one commit SHA; merge the sister pin before calling main green. Scorecard upload-sarif SHA matches CodeQL. Rulesets: no force-push or deletion of main; required checks `typecheck (node 26)`, `quality`, `drift guard`, `Analyze (javascript-typescript)`, `image scan gate` (admin bypass); `refs/tags/v*` admins only.
 
 ## Flow and commands
 
