@@ -10,7 +10,7 @@ Helper memory for MagguuBot. Guards, channels, and commands are in `AGENTS.md`. 
 - WIM is removed. Whisper Messenger is the whisper addon. Button text is Apply Magguu profiles / Magguu-Profile übernehmen. Contact is contact@magguu.xyz. Magguu-owned names are only Magguu / MagguuUI.
 - **Starter:** EllesmereUI, MagguuUI, BigWigs, LittleWigs, Northern Sky, EXBoss, EXCore.
 - **Optional:** BugGrabber, BugSack, HandyNotes, HandyNotes MapNotes, MDT, Raider.IO, Simulationcraft, Talent Tree Tweaks, Whisper Messenger, Waypoint UI, GTFO, Auctionator, Smart Reminders. Premade Groups Filter was removed 2026-11-19.
-- Forever starter (5): EllesmereUI, MagguuUI, BigWigs, LittleWigs, Northern Sky Raid Tools. Forever optional (7): Auctionator, Whisper Messenger, Waypoint UI, Talent Tree Tweaks, GTFO, BugSack, BugGrabber. HandyNotes is not on Forever (removed 2026-11-30). Forever has no MapNotes import.
+- Forever starter (4): EllesmereUI, MagguuUI, BigWigs, LittleWigs (Northern Sky left 2026-12-19, MagguuUI `099ab09`). Forever optional (10): Auctionator, Whisper Messenger, Waypoint UI, Talent Tree Tweaks, GTFO, BugSack, BugGrabber, Polestar Guides, OneForAll - Forever, Layer-Swap. HandyNotes is not on Forever (removed 2026-11-30). Forever has no MapNotes import.
 - Public Forever QoL names: Smart Tab, class keybinds, Boost, MagguuUI BigWigs bar style. Tools unlock is five EllesmereUI banner clicks, not ten. Retail-only modules stay off Forever.
 - Zygor and RXP never appear in public Bot text, FAQ, the website, the changelog, or packs.
 - Container uid 99, Cosign keyless, Node 26 live (`engines.node >=26`, LTS Lithium). Maintainerr was removed.

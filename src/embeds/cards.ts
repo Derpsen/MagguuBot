@@ -295,8 +295,8 @@ export function buildFaqCard(ctx: CardContext): CardPayload {
         'Im Setup kopieren und in WowUp einfügen.',
         '**Starter:** EllesmereUI, MagguuUI, BigWigs, LittleWigs, Northern Sky, EXBoss, EXCore',
         '**Optional:** BugGrabber, BugSack, HandyNotes, HandyNotes MapNotes, MDT, Raider.IO, Simulationcraft, Talent Tree Tweaks, Whisper Messenger, Waypoint UI, GTFO, Auctionator, Smart Reminders',
-        '**Forever (5):** EllesmereUI, MagguuUI, BigWigs, LittleWigs, Northern Sky Raid Tools',
-        '**Forever (+7):** Auctionator, Whisper Messenger, Waypoint UI, Talent Tree Tweaks, GTFO, BugSack, BugGrabber',
+        '**Forever (4):** EllesmereUI, MagguuUI, BigWigs, LittleWigs',
+        '**Forever (+10):** Auctionator, Whisper Messenger, Waypoint UI, Talent Tree Tweaks, GTFO, BugSack, BugGrabber, Polestar Guides, OneForAll - Forever, Layer-Swap',
       ].join('\n'),
     },
     {
