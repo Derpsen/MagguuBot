@@ -230,7 +230,9 @@ test('pinned FAQ and updates cards keep the current addon install facts', () => 
   assert.match(faqText, /MapNotes mit HandyNotes/);
   assert.equal(/Zygor/.test(faqText), false);
   assert.equal(/\bRXP\b/.test(faqText), false);
-  assert.match(faqText, /Setup-Buttons BigWigs\/NSRT\/EXBoss\/Smart Reminders\/Whisper Messenger/);
+  assert.match(faqText, /Import-Buttons \(10, sobald installiert\): BigWigs, Northern Sky, EXBoss, Smart Reminders, Whisper Messenger, Waypoint UI, HandyNotes, Talent Tree Tweaks, GTFO, BugSack\. LittleWigs nutzt die BigWigs-Einstellungen/);
+  assert.match(faqText, /Retail: 10 Setup-Buttons/);
+  assert.equal(/Setup-Buttons BigWigs\/NSRT\/EXBoss\/Smart Reminders\/Whisper Messenger\./.test(faqText), false);
   assert.equal(/Install All/.test(faqText), false);
   assert.equal(/\bBake\b/.test(faqText), false);
   assert.match(faqText, /Profile\+Settings\+Begleiter/);

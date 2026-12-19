@@ -280,6 +280,7 @@ export function buildFaqCard(ctx: CardContext): CardPayload {
     '3. Die **vier** Ordner nach `Interface/AddOns/` (Retail und Forever, ein Paket): `MagguuUI`, `MagguuUI_Data` ([Data]), `MagguuUI_EUI` ([EUI]), `MagguuUI_Media` ([Media]), alle vier aktiviert lassen. Forever-Profile bleiben getrennt von Retail',
     '4. Einloggen: Ellesmere-Startpopup wird übersprungen, das Magguu-Setup öffnet sich',
     '5. `/mui` → **Setup**: **Magguu-Profile übernehmen** (Profile + Magguu Settings + Begleiter; Edit Mode **MagguuUI** einmal; Window & Tooltip Skins Precheck), dann **Magguu Settings** (nur Overlay/QoL) oder **Profile laden** (nur aktivieren, außer Klassenlayouts; kein Neuimport). Scale `0.58` kommt mit. Auf einem Alt erscheint ein Popup zum Laden der Profile',
+    '6. Retail-Setup zeigt einzelne Import-Buttons (10, sobald installiert): BigWigs, Northern Sky, EXBoss, Smart Reminders, Whisper Messenger, Waypoint UI, HandyNotes, Talent Tree Tweaks, GTFO, BugSack. LittleWigs nutzt die BigWigs-Einstellungen',
     '',
     '**Updaten**',
     '• Im Addon-Manager **Aktualisieren** reicht',
@@ -303,7 +304,7 @@ export function buildFaqCard(ctx: CardContext): CardPayload {
       value: [
         '`UI-Skalierung?` → `0.58` über Magguu-Profile übernehmen / Magguu Settings',
         '`Tooltip?` → fester Platz, folgt nicht der Maus',
-        '`Setup?` → Magguu-Profile übernehmen = Profile+Settings+Begleiter (Retail: Waypoint/HandyNotes/TTT/GTFO/BugSack; Forever ohne HandyNotes-Import seit 30.11.). Magguu Settings = Overlay/QoL. Profile laden nur aktivieren (kein Neuimport). Setup-Buttons BigWigs/NSRT/EXBoss/Smart Reminders/Whisper Messenger. WowUp Auctionator+Smart Reminders+MapNotes. Forever: getrennte Profile',
+        '`Setup?` → Magguu-Profile übernehmen = Profile+Settings+Begleiter (Retail: Waypoint/HandyNotes/TTT/GTFO/BugSack; Forever ohne HandyNotes-Import seit 30.11.). Magguu Settings = Overlay/QoL. Profile laden nur aktivieren (kein Neuimport). Retail: 10 Setup-Buttons (Schritt 6). WowUp Auctionator+Smart Reminders+MapNotes. Forever: getrennte Profile',
         '`Skinning?` → NAMEN & FARBEN DualRow (Unit | Party/Raid) + klassenfarbige Keybinds',
         '`QoL?` → Smart Tab, Keybinds, Boost, BigWigs-Leistenstil, Death-Release, Co-Tank, Stealth/Stance, Spell-Alerts, Itemlevel (2P/4P), Quick Focus, Lautsprecher, AuraBuff CENTER (Retail+Forever). MapNotes mit HandyNotes (Retail Optional, nicht Forever). Retail: Boiling Point, DoT Coverage, Wild Guardian. Targeted Spell Bars ON; MythicCast OFF. Kein TopBar/Hearth/Magguu-FPS',
         '`Pre-Releases?` → werden gepostet, aber nicht gepingt',
