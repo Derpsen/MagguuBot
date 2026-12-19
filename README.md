@@ -30,7 +30,7 @@ See also [CHANGELOG.md](./CHANGELOG.md).
 
 ## Stack
 
-Node 26 LTS ('Lithium', Active LTS since 2026-10-28, EOL 2029-04-30) · TypeScript 7 (native `tsc`; TS 6 API shim for vue-tsc) · Vue 3 · Vite 8 · discord.js 14 · Hono 4 · better-sqlite3 (WAL) · Drizzle · Zod · Pino
+Node 26 LTS ('Lithium', Active LTS since 2026-10-28, EOL 2029-04-30) · TypeScript 7 (native `tsc`; TS 6 API shim for vue-tsc) · Vue 3 · Vite 8 · discord.js 14 · Hono 5 · better-sqlite3 (WAL) · Drizzle · Zod · Pino
 
 ## Install on Unraid (via the custom template)
 
