@@ -4,6 +4,7 @@ import { BurstGate } from '../utils/burst-gate.js';
 import { TtlKeys } from '../utils/import-dedupe.js';
 import { logger } from '../utils/logger.js';
 import { postEmbed } from './discord-poster.js';
+import { getWebhookReplayContext } from './webhook-retry-context.js';
 
 /**
  * Flood protection for feed channels (staged re-imports, mass deletes):
@@ -59,8 +60,14 @@ export const seenFeedKeys = new TtlKeys(BURST_SETTINGS.dedupeMs);
 /**
  * Submit a feed card. `keys` identify the item(s); when all were already posted within the
  * dedupe window the card is dropped. Returns what happened (for logs/tests).
+ * A retry/replay posts right away: its keys were already remembered by the failed attempt, and a held
+ * card would be delivered after the retry was counted as failed, so later retries would post it again.
  */
 export async function submitFeed(kind: BurstKind, item: FeedItem, keys: readonly string[] = []): Promise<'duplicate' | 'delivered' | 'held'> {
+  if (getWebhookReplayContext()) {
+    await item.post();
+    return 'delivered';
+  }
   const scoped = keys.map((k) => `${kind}:${k}`);
   if (seenFeedKeys.allSeen(scoped)) {
     logger.debug({ kind, title: item.title }, 'duplicate feed card dropped');

@@ -6,6 +6,7 @@ import { logger } from '../../utils/logger.js';
 import { postEmbed } from '../discord-poster.js';
 import { importAlreadyReported, submitFeed } from '../feed-bursts.js';
 import { normRelease } from '../../utils/import-dedupe.js';
+import { getWebhookReplayContext } from '../webhook-retry-context.js';
 
 /** How long a SAB "complete" waits for the matching Sonarr/Radarr import. */
 export const SAB_COMPLETE_DEFER_MS = 3 * 60_000;
@@ -42,7 +43,8 @@ export const sabnzbdWebhook = new Hono().post('/', async (c) => {
       payload: parsed.data,
     });
   };
-  if (event !== 'complete') {
+  // A retry already waited for Sonarr/Radarr once; deferring again would hide the result from the retry.
+  if (event !== 'complete' || getWebhookReplayContext()) {
     await post();
     return c.json({ ok: true });
   }
