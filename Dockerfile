@@ -3,7 +3,7 @@
 # node:26-alpine multi-arch index digest (26.14.0, 2026-12-01); Renovate keeps it current via the comment below
 # renovate: image=node:26-alpine
 ARG NODE_VERSION=26
-ARG NODE_DIGEST=sha256:86e5f875d14818ce8131f24a3e8936c20694140045b8f03b645e60534852424e
+ARG NODE_DIGEST=sha256:5f34ae846dc28d3666d2929d94301a3cf79ca946c36f467525ee869dfb171e33
 FROM node:${NODE_VERSION}-alpine@${NODE_DIGEST} AS builder
 
 WORKDIR /app
