@@ -6,6 +6,7 @@ import { reminders, scheduledAnnouncements } from '../db/schema.js';
 import { Colors, truncate } from '../embeds/colors.js';
 import { logger } from '../utils/logger.js';
 import { nextRecurringFireAt, nextReminderRetryAt } from '../utils/schedule.js';
+import { createTickRunner } from '../utils/tick-runner.js';
 import { tickBirthdays } from './birthday.js';
 import { recoverAntiRaidProtection } from './anti-raid.js';
 import { runAddonReleasePollTick } from './addon-release-poller.js';
@@ -93,7 +94,8 @@ let welcomeCounterTimer: NodeJS.Timeout | null = null;
 let unseenReportTimer: NodeJS.Timeout | null = null;
 let plexStaleSessionTimer: NodeJS.Timeout | null = null;
 let selfCheckTimer: NodeJS.Timeout | null = null;
-const activeTicks = new Set<string>();
+const ticks = createTickRunner(logger);
+const runTick = ticks.run;
 
 export function startScheduler(): void {
   if (remindersTimer) {
@@ -284,15 +286,9 @@ export function startScheduler(): void {
   );
 }
 
-function runTick(key: string, task: () => Promise<void>, failureMessage: string): void {
-  if (activeTicks.has(key)) {
-    logger.warn({ tick: key }, 'scheduler tick still running, skipping overlap');
-    return;
-  }
-  activeTicks.add(key);
-  void task()
-    .catch((err) => logger.error({ err }, failureMessage))
-    .finally(() => activeTicks.delete(key));
+/** Waits for ticks that are mid-flight (e.g. posted to Discord, not yet stored) so a restart does not post them again. */
+export function drainScheduler(): Promise<void> {
+  return ticks.drain();
 }
 
 export function stopScheduler(): void {
