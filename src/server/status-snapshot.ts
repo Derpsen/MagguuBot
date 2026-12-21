@@ -8,7 +8,7 @@ import { clipUnseenBlock } from '../utils/unseen-report.js';
 import { readBuildInfo, type BuildInfo } from '../embeds/status.js';
 export { buildStatusSnapshot } from '../embeds/status.js';
 
-// webhook_events already logs every inbound webhook (append-only, never auto-pruned),
+// webhook_events already logs every inbound webhook (append-only, pruned after 30 days),
 // so the last-received time is a MAX() over it instead of a second store. Replay rows
 // are excluded because they are not new deliveries from the source.
 export function lastWebhookBySource(): Map<string, Date> {
