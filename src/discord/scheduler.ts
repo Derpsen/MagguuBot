@@ -66,190 +66,69 @@ const UNSEEN_REPORT_TICK_MS = 60 * 60_000;
 const PLEX_STALE_SESSION_TICK_MS = 60_000;
 const SELF_CHECK_TICK_MS = 60 * 60_000;
 
-let remindersTimer: NodeJS.Timeout | null = null;
-let raidReminderTimer: NodeJS.Timeout | null = null;
-let announceTimer: NodeJS.Timeout | null = null;
-let blueTrackerTimer: NodeJS.Timeout | null = null;
-let addonReleaseTimer: NodeJS.Timeout | null = null;
-let websiteFaqTimer: NodeJS.Timeout | null = null;
-let topicsTimer: NodeJS.Timeout | null = null;
-let countdownTimer: NodeJS.Timeout | null = null;
-let rssTimer: NodeJS.Timeout | null = null;
-let giveawayTimer: NodeJS.Timeout | null = null;
-let birthdayTimer: NodeJS.Timeout | null = null;
-let ticketAutoCloseTimer: NodeJS.Timeout | null = null;
-let weeklyDigestTimer: NodeJS.Timeout | null = null;
-let movieNightTimer: NodeJS.Timeout | null = null;
-let downloadLiveTimer: NodeJS.Timeout | null = null;
-let automaticBackupTimer: NodeJS.Timeout | null = null;
-let webhookRetryTimer: NodeJS.Timeout | null = null;
-let plexActivityCleanupTimer: NodeJS.Timeout | null = null;
-let plexPauseFlushTimer: NodeJS.Timeout | null = null;
-let plexCardTimer: NodeJS.Timeout | null = null;
-let plexWeeklyTimer: NodeJS.Timeout | null = null;
-let plexNewDigestTimer: NodeJS.Timeout | null = null;
-let faqTopTimer: NodeJS.Timeout | null = null;
-let serverHealthTimer: NodeJS.Timeout | null = null;
-let welcomeCounterTimer: NodeJS.Timeout | null = null;
-let unseenReportTimer: NodeJS.Timeout | null = null;
-let plexStaleSessionTimer: NodeJS.Timeout | null = null;
-let selfCheckTimer: NodeJS.Timeout | null = null;
+interface ScheduledTick {
+  /** Overlap key: the same tick never runs twice at once. */
+  key: string;
+  run: () => Promise<void>;
+  /** Interval and its failure log; absent = boot only. */
+  everyMs?: number;
+  failed?: string;
+  /** Failure log of the run right after startup; absent = no boot run. */
+  bootFailed?: string;
+  enabled?: () => boolean;
+}
+
+const isAddonReleasePollEnabled = (): boolean => Boolean(config.MAGGUUUI_READ_TOKEN) && config.ADDON_RELEASE_POLL_MINUTES > 0;
+
+/** Every scheduled tick, in boot order. A new feed needs one line here (and its interval above). */
+const TICKS: readonly ScheduledTick[] = [
+  { key: 'reminders', everyMs: REMINDER_TICK_MS, run: processDueReminders, failed: 'reminder tick failed', bootFailed: 'reminder boot tick failed' },
+  { key: 'raid-reminders', everyMs: RAID_REMINDER_TICK_MS, run: runRaidReminderTick, failed: 'raid reminder tick failed', bootFailed: 'raid reminder boot tick failed' },
+  { key: 'announcements', everyMs: ANNOUNCE_TICK_MS, run: processDueAnnouncements, failed: 'announce tick failed', bootFailed: 'announce boot tick failed' },
+  { key: 'topics', everyMs: TOPICS_TICK_MS, run: updateChannelTopics, failed: 'topics tick failed', bootFailed: 'topics boot tick failed' },
+  { key: 'countdowns', everyMs: COUNTDOWN_TICK_MS, run: tickCountdowns, failed: 'countdown tick failed', bootFailed: 'countdown boot tick failed' },
+  { key: 'rss', everyMs: RSS_TICK_MS, run: runRssFeedTick, failed: 'rss feed tick failed', bootFailed: 'rss boot tick failed' },
+  { key: 'giveaways', everyMs: GIVEAWAY_TICK_MS, run: tickGiveaways, failed: 'giveaway tick failed', bootFailed: 'giveaway boot tick failed' },
+  { key: 'birthdays', everyMs: BIRTHDAY_TICK_MS, run: tickBirthdays, failed: 'birthday tick failed', bootFailed: 'birthday boot tick failed' },
+  { key: 'anti-raid-recovery', run: recoverAntiRaidProtection, bootFailed: 'anti-raid recovery failed' },
+  { key: 'weekly-digest', everyMs: WEEKLY_DIGEST_TICK_MS, run: runWeeklyDigestTick, failed: 'weekly digest tick failed', bootFailed: 'weekly digest boot tick failed' },
+  { key: 'movie-night', everyMs: MOVIE_NIGHT_TICK_MS, run: tickMovieNights, failed: 'movie night tick failed', bootFailed: 'movie night boot tick failed' },
+  { key: 'download-live', everyMs: DOWNLOAD_LIVE_TICK_MS, run: runDownloadLiveTick, failed: 'download live tick failed', bootFailed: 'download live boot tick failed' },
+  { key: 'automatic-backup', everyMs: AUTOMATIC_BACKUP_TICK_MS, run: runAutomaticBackupTick, failed: 'automatic backup tick failed', bootFailed: 'automatic backup boot tick failed' },
+  { key: 'webhook-retry', everyMs: WEBHOOK_RETRY_TICK_MS, run: runWebhookRetryTick, failed: 'webhook retry tick failed', bootFailed: 'webhook retry boot tick failed' },
+  { key: 'plex-activity-cleanup', everyMs: PLEX_ACTIVITY_CLEANUP_TICK_MS, run: runPlexActivityCleanupTick, failed: 'Plex activity cleanup tick failed', bootFailed: 'Plex activity cleanup boot tick failed' },
+  { key: 'plex-pause-flush', everyMs: PLEX_PAUSE_FLUSH_TICK_MS, run: runPlexPauseFlushTick, failed: 'Plex pause flush tick failed', bootFailed: 'Plex pause flush boot tick failed' },
+  { key: 'plex-card', everyMs: PLEX_CARD_TICK_MS, run: runPlexCardTick, failed: 'Plex card tick failed', bootFailed: 'Plex card boot tick failed' },
+  { key: 'plex-stale-sessions', everyMs: PLEX_STALE_SESSION_TICK_MS, run: runPlexStaleSessionTick, failed: 'Plex stale session tick failed', bootFailed: 'Plex stale session boot tick failed' },
+  { key: 'plex-weekly', everyMs: PLEX_WEEKLY_TICK_MS, run: () => runPlexWeeklyTick(), failed: 'Plex weekly card tick failed', bootFailed: 'Plex weekly card boot tick failed' },
+  { key: 'plex-new-digest', everyMs: PLEX_NEW_DIGEST_TICK_MS, run: runPlexNewDigestTick, failed: 'Plex new-added digest tick failed', bootFailed: 'Plex new-added digest boot tick failed' },
+  { key: 'faq-top', everyMs: FAQ_TOP_TICK_MS, run: runFaqTopTick, failed: 'FAQ top tick failed', bootFailed: 'FAQ top boot tick failed' },
+  { key: 'unseen-report', everyMs: UNSEEN_REPORT_TICK_MS, run: async () => { await runUnseenReportTick(); }, failed: 'unseen media report tick failed', bootFailed: 'unseen media report boot tick failed' },
+  { key: 'blue-tracker', everyMs: BLUE_TRACKER_TICK_MS, run: runBlueTrackerTick, failed: 'blue-tracker tick failed', bootFailed: 'blue-tracker boot tick failed', enabled: () => Boolean(config.WOW_BLUE_TRACKER_URL) },
+  { key: 'addon-release', everyMs: config.ADDON_RELEASE_POLL_MINUTES * 60_000, run: runAddonReleasePollTick, failed: 'addon release poll tick failed', bootFailed: 'addon release poll boot tick failed', enabled: isAddonReleasePollEnabled },
+  { key: 'website-faq', everyMs: WEBSITE_FAQ_TICK_MS, run: refreshWebsiteFaqCache, failed: 'website FAQ refresh failed', bootFailed: 'website FAQ boot refresh failed' },
+  // Interval only, no boot run.
+  { key: 'ticket-autoclose', everyMs: TICKET_AUTOCLOSE_TICK_MS, run: tickTicketAutoClose, failed: 'ticket autoclose tick failed' },
+  { key: 'server-health', everyMs: SERVER_HEALTH_TICK_MS, run: async () => { await runServerHealthTick(); }, failed: 'Server health card tick failed' },
+  { key: 'welcome-counter', everyMs: WELCOME_COUNTER_TICK_MS, run: async () => { await runWelcomeCounterTick(); }, failed: 'Welcome counter tick failed' },
+  { key: 'self-check', everyMs: SELF_CHECK_TICK_MS, run: () => runDailySelfCheckTick(), failed: 'daily self-check failed' },
+];
+
+let timers: NodeJS.Timeout[] = [];
 const ticks = createTickRunner(logger);
 const runTick = ticks.run;
 
 export function startScheduler(): void {
-  if (remindersTimer) {
+  if (timers.length > 0) {
     logger.warn('scheduler already running');
     return;
   }
-  remindersTimer = setInterval(() => {
-    runTick('reminders', processDueReminders, 'reminder tick failed');
-  }, REMINDER_TICK_MS);
-
-  raidReminderTimer = setInterval(() => {
-    runTick('raid-reminders', runRaidReminderTick, 'raid reminder tick failed');
-  }, RAID_REMINDER_TICK_MS);
-
-  announceTimer = setInterval(() => {
-    runTick('announcements', processDueAnnouncements, 'announce tick failed');
-  }, ANNOUNCE_TICK_MS);
-
-  if (config.WOW_BLUE_TRACKER_URL) {
-    blueTrackerTimer = setInterval(() => {
-      runTick('blue-tracker', runBlueTrackerTick, 'blue-tracker tick failed');
-    }, BLUE_TRACKER_TICK_MS);
+  const enabled = TICKS.filter((tick) => tick.enabled?.() ?? true);
+  for (const { key, run, everyMs, failed } of enabled) {
+    if (everyMs !== undefined) timers.push(setInterval(() => runTick(key, run, failed ?? `${key} tick failed`), everyMs));
   }
-
-  const addonReleasePollEnabled = Boolean(config.MAGGUUUI_READ_TOKEN) && config.ADDON_RELEASE_POLL_MINUTES > 0;
-  if (addonReleasePollEnabled) {
-    addonReleaseTimer = setInterval(() => {
-      runTick('addon-release', runAddonReleasePollTick, 'addon release poll tick failed');
-    }, config.ADDON_RELEASE_POLL_MINUTES * 60_000);
-  }
-
-  // Always on: the cache also serves /faq autocomplete (public GET, once per hour).
-  websiteFaqTimer = setInterval(() => {
-    runTick('website-faq', refreshWebsiteFaqCache, 'website FAQ refresh failed');
-  }, WEBSITE_FAQ_TICK_MS);
-
-  topicsTimer = setInterval(() => {
-    runTick('topics', updateChannelTopics, 'topics tick failed');
-  }, TOPICS_TICK_MS);
-
-  countdownTimer = setInterval(() => {
-    runTick('countdowns', tickCountdowns, 'countdown tick failed');
-  }, COUNTDOWN_TICK_MS);
-
-  rssTimer = setInterval(() => {
-    runTick('rss', runRssFeedTick, 'rss feed tick failed');
-  }, RSS_TICK_MS);
-
-  giveawayTimer = setInterval(() => {
-    runTick('giveaways', tickGiveaways, 'giveaway tick failed');
-  }, GIVEAWAY_TICK_MS);
-
-  birthdayTimer = setInterval(() => {
-    runTick('birthdays', tickBirthdays, 'birthday tick failed');
-  }, BIRTHDAY_TICK_MS);
-
-  ticketAutoCloseTimer = setInterval(() => {
-    runTick('ticket-autoclose', tickTicketAutoClose, 'ticket autoclose tick failed');
-  }, TICKET_AUTOCLOSE_TICK_MS);
-
-  weeklyDigestTimer = setInterval(() => {
-    runTick('weekly-digest', runWeeklyDigestTick, 'weekly digest tick failed');
-  }, WEEKLY_DIGEST_TICK_MS);
-
-  movieNightTimer = setInterval(() => {
-    runTick('movie-night', tickMovieNights, 'movie night tick failed');
-  }, MOVIE_NIGHT_TICK_MS);
-
-  downloadLiveTimer = setInterval(() => {
-    runTick('download-live', runDownloadLiveTick, 'download live tick failed');
-  }, DOWNLOAD_LIVE_TICK_MS);
-
-  automaticBackupTimer = setInterval(() => {
-    runTick('automatic-backup', runAutomaticBackupTick, 'automatic backup tick failed');
-  }, AUTOMATIC_BACKUP_TICK_MS);
-
-  webhookRetryTimer = setInterval(() => {
-    runTick('webhook-retry', runWebhookRetryTick, 'webhook retry tick failed');
-  }, WEBHOOK_RETRY_TICK_MS);
-
-  plexActivityCleanupTimer = setInterval(() => {
-    runTick('plex-activity-cleanup', runPlexActivityCleanupTick, 'Plex activity cleanup tick failed');
-  }, PLEX_ACTIVITY_CLEANUP_TICK_MS);
-
-  plexPauseFlushTimer = setInterval(() => {
-    runTick('plex-pause-flush', runPlexPauseFlushTick, 'Plex pause flush tick failed');
-  }, PLEX_PAUSE_FLUSH_TICK_MS);
-
-  plexCardTimer = setInterval(() => {
-    runTick('plex-card', runPlexCardTick, 'Plex card tick failed');
-  }, PLEX_CARD_TICK_MS);
-
-  plexWeeklyTimer = setInterval(() => {
-    runTick('plex-weekly', () => runPlexWeeklyTick(), 'Plex weekly card tick failed');
-  }, PLEX_WEEKLY_TICK_MS);
-
-  plexNewDigestTimer = setInterval(() => {
-    runTick('plex-new-digest', runPlexNewDigestTick, 'Plex new-added digest tick failed');
-  }, PLEX_NEW_DIGEST_TICK_MS);
-
-  faqTopTimer = setInterval(() => {
-    runTick('faq-top', runFaqTopTick, 'FAQ top tick failed');
-  }, FAQ_TOP_TICK_MS);
-
-  serverHealthTimer = setInterval(() => {
-    runTick('server-health', async () => { await runServerHealthTick(); }, 'Server health card tick failed');
-  }, SERVER_HEALTH_TICK_MS);
-
-  welcomeCounterTimer = setInterval(() => {
-    runTick('welcome-counter', async () => { await runWelcomeCounterTick(); }, 'Welcome counter tick failed');
-  }, WELCOME_COUNTER_TICK_MS);
-
-  unseenReportTimer = setInterval(() => {
-    runTick('unseen-report', async () => { await runUnseenReportTick(); }, 'unseen media report tick failed');
-  }, UNSEEN_REPORT_TICK_MS);
-
-  plexStaleSessionTimer = setInterval(() => {
-    runTick('plex-stale-sessions', runPlexStaleSessionTick, 'Plex stale session tick failed');
-  }, PLEX_STALE_SESSION_TICK_MS);
-
-  selfCheckTimer = setInterval(() => {
-    runTick('self-check', () => runDailySelfCheckTick(), 'daily self-check failed');
-  }, SELF_CHECK_TICK_MS);
-
   setImmediate(() => {
-    runTick('reminders', processDueReminders, 'reminder boot tick failed');
-    runTick('raid-reminders', runRaidReminderTick, 'raid reminder boot tick failed');
-    runTick('announcements', processDueAnnouncements, 'announce boot tick failed');
-    runTick('topics', updateChannelTopics, 'topics boot tick failed');
-    runTick('countdowns', tickCountdowns, 'countdown boot tick failed');
-    runTick('rss', runRssFeedTick, 'rss boot tick failed');
-    runTick('giveaways', tickGiveaways, 'giveaway boot tick failed');
-    runTick('birthdays', tickBirthdays, 'birthday boot tick failed');
-    runTick('anti-raid-recovery', recoverAntiRaidProtection, 'anti-raid recovery failed');
-    runTick('weekly-digest', runWeeklyDigestTick, 'weekly digest boot tick failed');
-    runTick('movie-night', tickMovieNights, 'movie night boot tick failed');
-    runTick('download-live', runDownloadLiveTick, 'download live boot tick failed');
-    runTick('automatic-backup', runAutomaticBackupTick, 'automatic backup boot tick failed');
-    runTick('webhook-retry', runWebhookRetryTick, 'webhook retry boot tick failed');
-    runTick('plex-activity-cleanup', runPlexActivityCleanupTick, 'Plex activity cleanup boot tick failed');
-    runTick('plex-pause-flush', runPlexPauseFlushTick, 'Plex pause flush boot tick failed');
-    runTick('plex-card', runPlexCardTick, 'Plex card boot tick failed');
-    runTick('plex-stale-sessions', runPlexStaleSessionTick, 'Plex stale session boot tick failed');
-    runTick('plex-weekly', () => runPlexWeeklyTick(), 'Plex weekly card boot tick failed');
-    runTick('plex-new-digest', runPlexNewDigestTick, 'Plex new-added digest boot tick failed');
-    runTick('faq-top', runFaqTopTick, 'FAQ top boot tick failed');
-    runTick('unseen-report', async () => { await runUnseenReportTick(); }, 'unseen media report boot tick failed');
-    if (config.WOW_BLUE_TRACKER_URL) {
-      runTick('blue-tracker', runBlueTrackerTick, 'blue-tracker boot tick failed');
-    }
-    if (addonReleasePollEnabled) {
-      runTick('addon-release', runAddonReleasePollTick, 'addon release poll boot tick failed');
-    }
-    runTick('website-faq', refreshWebsiteFaqCache, 'website FAQ boot refresh failed');
+    for (const { key, run, bootFailed } of enabled) if (bootFailed) runTick(key, run, bootFailed);
   });
 
   logger.info(
@@ -264,7 +143,7 @@ export function startScheduler(): void {
       birthdayMs: BIRTHDAY_TICK_MS,
       ticketAutoCloseMs: TICKET_AUTOCLOSE_TICK_MS,
       blueTrackerMs: config.WOW_BLUE_TRACKER_URL ? BLUE_TRACKER_TICK_MS : 'disabled',
-      addonReleasePollMs: addonReleasePollEnabled ? config.ADDON_RELEASE_POLL_MINUTES * 60_000 : 'disabled',
+      addonReleasePollMs: isAddonReleasePollEnabled() ? config.ADDON_RELEASE_POLL_MINUTES * 60_000 : 'disabled',
       weeklyDigestMs: config.WEEKLY_DIGEST_ENABLED ? WEEKLY_DIGEST_TICK_MS : 'disabled',
       movieNightMs: MOVIE_NIGHT_TICK_MS,
       downloadLiveMs: DOWNLOAD_LIVE_TICK_MS,
@@ -292,62 +171,8 @@ export function drainScheduler(): Promise<void> {
 }
 
 export function stopScheduler(): void {
-  if (remindersTimer) clearInterval(remindersTimer);
-  if (raidReminderTimer) clearInterval(raidReminderTimer);
-  if (announceTimer) clearInterval(announceTimer);
-  if (blueTrackerTimer) clearInterval(blueTrackerTimer);
-  if (addonReleaseTimer) clearInterval(addonReleaseTimer);
-  if (websiteFaqTimer) clearInterval(websiteFaqTimer);
-  if (topicsTimer) clearInterval(topicsTimer);
-  if (countdownTimer) clearInterval(countdownTimer);
-  if (rssTimer) clearInterval(rssTimer);
-  if (giveawayTimer) clearInterval(giveawayTimer);
-  if (birthdayTimer) clearInterval(birthdayTimer);
-  if (ticketAutoCloseTimer) clearInterval(ticketAutoCloseTimer);
-  if (weeklyDigestTimer) clearInterval(weeklyDigestTimer);
-  if (movieNightTimer) clearInterval(movieNightTimer);
-  if (downloadLiveTimer) clearInterval(downloadLiveTimer);
-  if (automaticBackupTimer) clearInterval(automaticBackupTimer);
-  if (webhookRetryTimer) clearInterval(webhookRetryTimer);
-  if (plexActivityCleanupTimer) clearInterval(plexActivityCleanupTimer);
-  if (plexPauseFlushTimer) clearInterval(plexPauseFlushTimer);
-  if (plexCardTimer) clearInterval(plexCardTimer);
-  if (plexWeeklyTimer) clearInterval(plexWeeklyTimer);
-  if (plexNewDigestTimer) clearInterval(plexNewDigestTimer);
-  if (faqTopTimer) clearInterval(faqTopTimer);
-  if (serverHealthTimer) clearInterval(serverHealthTimer);
-  if (welcomeCounterTimer) clearInterval(welcomeCounterTimer);
-  if (unseenReportTimer) clearInterval(unseenReportTimer);
-  if (plexStaleSessionTimer) clearInterval(plexStaleSessionTimer);
-  if (selfCheckTimer) clearInterval(selfCheckTimer);
-  remindersTimer = null;
-  raidReminderTimer = null;
-  announceTimer = null;
-  blueTrackerTimer = null;
-  addonReleaseTimer = null;
-  websiteFaqTimer = null;
-  topicsTimer = null;
-  countdownTimer = null;
-  rssTimer = null;
-  giveawayTimer = null;
-  birthdayTimer = null;
-  ticketAutoCloseTimer = null;
-  weeklyDigestTimer = null;
-  movieNightTimer = null;
-  downloadLiveTimer = null;
-  automaticBackupTimer = null;
-  webhookRetryTimer = null;
-  plexActivityCleanupTimer = null;
-  plexPauseFlushTimer = null;
-  plexCardTimer = null;
-  plexWeeklyTimer = null;
-  plexNewDigestTimer = null;
-  faqTopTimer = null;
-  serverHealthTimer = null;
-  welcomeCounterTimer = null;
-  unseenReportTimer = null;
-  plexStaleSessionTimer = null;
-  selfCheckTimer = null;
+  for (const timer of timers) clearInterval(timer);
+  timers = [];
 }
 
 const COLOR_MAP: Record<string, number> = {
