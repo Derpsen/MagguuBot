@@ -7,11 +7,10 @@ import { Colors, truncate } from '../embeds/colors.js';
 import { postEmbed } from '../server/discord-poster.js';
 import { fetchRss, type RssItem } from '../services/rss.js';
 import { logger } from '../utils/logger.js';
-import { normalizeFeedTitle, rememberDeliveredFeedItem, wasEmbedDelivered } from './feed-delivery.js';
+import { normalizeFeedTitle, rememberDeliveredFeedItem, trimSeen, wasEmbedDelivered } from './feed-delivery.js';
 import { htmlToText } from '../utils/html.js';
 import { scrubString } from '../utils/scrub.js';
 
-const MAX_SEEN = 200;
 const MAX_POST_PER_RUN = 5;
 
 export async function runRssFeedTick(): Promise<void> {
@@ -53,7 +52,7 @@ async function processFeed(feed: RssFeed): Promise<void> {
   const seen = loadSeen(feed.seenGuids);
 
   if (seen.size === 0) {
-    const bootstrap = new Set(all.map((i) => i.guid).slice(0, MAX_SEEN));
+    const bootstrap = new Set(all.map((i) => i.guid));
     persistSeen(feed.id, bootstrap);
     logger.info({ feedId: feed.id, name: feed.name, count: all.length }, 'rss feed bootstrapped');
     return;
@@ -73,7 +72,7 @@ async function processFeed(feed: RssFeed): Promise<void> {
   for (const item of fresh) {
     const delivered = await postFeedItem(feed, item);
     if (!rememberDeliveredFeedItem(seen, item, delivered)) continue;
-    persistSeen(feed.id, trimSeen(seen));
+    persistSeen(feed.id, trimSeen(seen, all));
   }
 
   db.update(rssFeeds).set({ lastRunAt: new Date() }).where(eq(rssFeeds.id, feed.id)).run();
@@ -86,7 +85,8 @@ async function postFeedItem(feed: RssFeed, item: RssItem): Promise<boolean> {
     .setAuthor({ name: `RSS · ${feed.name}` })
     .setTitle(`📰  ${truncate(item.title, 240)}`)
     .setTimestamp(item.pubDate ?? new Date());
-  if (item.link) embed.setURL(item.link);
+  // An unusable link (relative, mailto:) must not make setURL throw and block the feed at this item.
+  if (item.link && /^https?:/i.test(item.link) && URL.canParse(item.link)) embed.setURL(item.link);
   if (description) embed.setDescription(truncate(description, 2000));
   if (item.author) embed.setFooter({ text: `MagguuBot  ·  ${item.author}` });
   else embed.setFooter({ text: `MagguuBot  ·  ${feed.name}` });
@@ -138,11 +138,6 @@ function loadSeen(raw: string | null): Set<string> {
 
 function persistSeen(feedId: number, seen: Set<string>): void {
   db.update(rssFeeds).set({ seenGuids: JSON.stringify(Array.from(seen)) }).where(eq(rssFeeds.id, feedId)).run();
-}
-
-function trimSeen(seen: Set<string>): Set<string> {
-  if (seen.size <= MAX_SEEN) return seen;
-  return new Set(Array.from(seen).slice(-MAX_SEEN));
 }
 
 function stripHtml(s: string): string {

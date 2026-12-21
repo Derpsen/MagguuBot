@@ -12,10 +12,9 @@ import {
 import { fetchRss, type RssItem } from '../services/rss.js';
 import { logger } from '../utils/logger.js';
 import { getChannel } from './channel-store.js';
-import { normalizeFeedTitle, rememberDeliveredFeedItem, wasEmbedDelivered } from './feed-delivery.js';
+import { normalizeFeedTitle, rememberDeliveredFeedItem, trimSeen, wasEmbedDelivered } from './feed-delivery.js';
 
 const SETTINGS_KEY = 'blueTrackerSeenGuids';
-const MAX_SEEN = 200;
 const MAX_POST_PER_RUN = 5;
 const MIN_BODY_CHARS = 250;
 
@@ -68,7 +67,7 @@ export async function runBlueTrackerTick(): Promise<void> {
   const seen = loadSeen();
 
   if (seen.size === 0) {
-    saveSeen(new Set(all.map((i) => i.guid).slice(0, MAX_SEEN)));
+    saveSeen(new Set(all.map((i) => i.guid)));
     logger.info(
       { total: all.length, eu: items.length },
       'blue-tracker bootstrapped, not posting historical items',
@@ -111,13 +110,13 @@ export async function runBlueTrackerTick(): Promise<void> {
       seen.add(item.guid);
       const normTitle = normalizeFeedTitle(item.title);
       if (normTitle) seen.add(`title:${normTitle}`);
-      saveSeen(trimSeen(seen));
+      saveSeen(trimSeen(seen, all));
       continue;
     }
 
     const posted = await postOne(item, enriched, channelId);
     if (!rememberDeliveredFeedItem(seen, item, posted)) continue;
-    saveSeen(trimSeen(seen));
+    saveSeen(trimSeen(seen, all));
   }
 }
 
@@ -183,9 +182,4 @@ function saveSeen(seen: Set<string>): void {
       set: { value: JSON.stringify(Array.from(seen)), updatedAt: new Date() },
     })
     .run();
-}
-
-function trimSeen(seen: Set<string>): Set<string> {
-  if (seen.size <= MAX_SEEN) return seen;
-  return new Set(Array.from(seen).slice(-MAX_SEEN));
 }
