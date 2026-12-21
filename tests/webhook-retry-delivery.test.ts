@@ -15,14 +15,16 @@ process.env.LOG_LEVEL = 'fatal';
 process.env.DISCORD_CHANNEL_HEALTH = '1400000000000000201';
 process.env.DISCORD_CHANNEL_GRABS = '1400000000000000202';
 process.env.DISCORD_CHANNEL_IMPORTS = '1400000000000000203';
+process.env.DISCORD_CHANNEL_REQUESTS = '1400000000000000204';
 
 const { asc } = await import('drizzle-orm');
 const { db } = await import('../src/db/client.ts');
-const { webhookEvents } = await import('../src/db/schema.ts');
+const { eventLifecycleMessages, seerrRequests, webhookEvents } = await import('../src/db/schema.ts');
 const { setClient } = await import('../src/discord/client-ref.ts');
 const { flushFeedBursts } = await import('../src/server/feed-bursts.ts');
 const { runWebhookRetryTick } = await import('../src/server/webhook-retry.ts');
 const { radarrWebhook } = await import('../src/server/webhooks/radarr.ts');
+const { seerrWebhook } = await import('../src/server/webhooks/seerr.ts');
 const { sonarrWebhook } = await import('../src/server/webhooks/sonarr.ts');
 
 type Json = Record<string, unknown>;
@@ -73,6 +75,8 @@ const runAllRetries = async (): Promise<void> => {
 beforeEach(() => {
   discord.sent.length = discord.edits.length = discord.sendErrors.length = discord.editErrors.length = 0;
   db.delete(webhookEvents).run();
+  db.delete(eventLifecycleMessages).run();
+  db.delete(seerrRequests).run();
 });
 
 test('a delete card that failed once is retried exactly once, not re-held and re-posted by every later retry', async () => {
@@ -108,4 +112,96 @@ test('a failed SABnzbd card is posted by the retry itself, without a second thre
   await runWebhookRetryTick(new Date(Date.now() + 1_000));
   assert.equal(discord.sent.length, 1);
   assert.equal(originals()[0]?.retryState, 'resolved');
+});
+
+const health = (eventType: string, text: string): Json => ({ eventType, type: 'IndexerStatusCheck', message: text, level: 'warning' });
+
+test('a transient edit failure keeps the one lifecycle card: no second card, the retry edits it', async () => {
+  await post(sonarrWebhook, health('Health', 'indexer down'));
+  assert.equal(discord.sent.length, 1);
+
+  discord.editErrors.push(outage());
+  await post(sonarrWebhook, health('HealthRestored', 'indexer back'));
+  assert.equal(discord.sent.length, 1, 'no duplicate card');
+
+  await runAllRetries();
+  assert.equal(discord.sent.length, 1);
+  assert.equal(discord.edits.length, 1);
+  assert.match(discord.edits[0]!, /indexer back/);
+  assert.ok(originals().every((r) => r.retryState !== 'pending'));
+});
+
+test('a deleted lifecycle card (10008) is still posted again', async () => {
+  await post(sonarrWebhook, health('Health', 'indexer down'));
+  discord.editErrors.push(Object.assign(new Error('Unknown Message'), { code: 10_008 }));
+  await post(sonarrWebhook, health('HealthRestored', 'indexer back'));
+  assert.equal(discord.sent.length, 2);
+});
+
+test('a late retry never overwrites a newer lifecycle state', async () => {
+  await post(sonarrWebhook, health('Health', 'first warning'));
+  discord.editErrors.push(outage());
+  await post(sonarrWebhook, health('Health', 'second warning'));
+  await new Promise((r) => setTimeout(r, 5));
+  await post(sonarrWebhook, health('HealthRestored', 'all good'));
+
+  await runAllRetries();
+  assert.equal(discord.edits.length, 1);
+  assert.match(discord.edits[0]!, /all good/);
+  assert.ok(originals().every((r) => r.retryState !== 'pending'));
+});
+
+const seerr = (type: string): Json => ({
+  notification_type: type, subject: 'Some Movie (2026)', image: 'https://image.tmdb.org/t/p/w500/x.jpg',
+  media: { media_type: 'movie' }, request: { request_id: 42, requestedBy_username: 'someone' },
+});
+
+test('Seerr request card: transient edit failure posts no second card and a late retry never reverts the status', async () => {
+  await post(seerrWebhook, seerr('MEDIA_APPROVED'));
+  assert.equal(discord.sent.length, 1);
+
+  discord.editErrors.push(outage());
+  await post(seerrWebhook, seerr('MEDIA_FAILED'));
+  assert.equal(discord.sent.length, 1, 'no duplicate card');
+  await new Promise((r) => setTimeout(r, 5));
+  await post(seerrWebhook, seerr('MEDIA_AVAILABLE'));
+  assert.equal(discord.edits.length, 1);
+
+  await runAllRetries();
+  assert.equal(discord.sent.length, 1);
+  assert.equal(discord.edits.length, 1);
+  assert.equal(db.select().from(seerrRequests).get()?.status, 'available');
+  assert.ok(originals().every((r) => r.retryState !== 'pending'));
+});
+
+test('a late approval retry does not reopen a request that was decided in the meantime', async () => {
+  discord.sendErrors.push(outage());
+  await post(seerrWebhook, seerr('MEDIA_PENDING'));
+  assert.equal(discord.sent.length, 0);
+  await new Promise((r) => setTimeout(r, 5));
+  await post(seerrWebhook, seerr('MEDIA_APPROVED'));
+  assert.equal(discord.sent.length, 1);
+
+  await runAllRetries();
+  assert.equal(discord.sent.length, 1, 'no approval buttons for a decided request');
+  assert.equal(db.select().from(seerrRequests).get()?.status, 'approved');
+});
+
+test('a failed Seerr retry does not supersede its own next attempt', async () => {
+  await post(seerrWebhook, seerr('MEDIA_APPROVED'));
+  discord.editErrors.push(outage(), outage());
+  await post(seerrWebhook, seerr('MEDIA_AVAILABLE'));
+  await new Promise((r) => setTimeout(r, 5));
+  await runAllRetries();
+  assert.equal(discord.sent.length, 1);
+  assert.equal(discord.edits.length, 1);
+  assert.equal(originals().at(-1)?.retryState, 'resolved');
+});
+
+test('lost access to a stored message does not authorize a replacement post', async () => {
+  await post(sonarrWebhook, health('Health', 'indexer down'));
+  discord.editErrors.push(Object.assign(new Error('Missing Permissions'), { code: 50013 }));
+  await post(sonarrWebhook, health('HealthRestored', 'indexer back'));
+  assert.equal(discord.sent.length, 1);
+  assert.equal(originals().at(-1)?.retryState, 'pending');
 });

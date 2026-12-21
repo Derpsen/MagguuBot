@@ -41,7 +41,7 @@ export function recordFailedWebhookAttempt(
 
 export async function attemptWebhookEvent(event: WebhookEventRow, now = new Date()): Promise<WebhookRetryResult> {
   const baseline = db.select({ id: sql<number>`coalesce(max(${webhookEvents.id}), 0)` }).from(webhookEvents).get()?.id ?? 0;
-  const response = await replayWebhook(event.source, event.eventType, event.payload, event.id);
+  const response = await replayWebhook(event.source, event.eventType, event.payload, event.id, event.createdAt);
   const generated = db
     .select({ status: webhookEvents.status })
     .from(webhookEvents)

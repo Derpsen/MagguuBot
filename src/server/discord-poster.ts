@@ -2,6 +2,7 @@ import { type ActionRowBuilder, type ButtonBuilder, type EmbedBuilder, type Mess
 import { config } from '../config.js';
 import { findLayoutRole } from '../discord/role-lookup.js';
 import { getClient } from '../discord/client-ref.js';
+import { isMessageGone } from '../discord/discord-errors.js';
 import { db } from '../db/client.js';
 import { webhookEvents, type NewWebhookEvent } from '../db/schema.js';
 import { enforceEmbedTotalSize } from '../embeds/colors.js';
@@ -88,12 +89,16 @@ export async function postEmbed(args: PostArgs): Promise<Message | null> {
   }
 }
 
-export async function editEmbed(args: EditArgs): Promise<Message | null> {
+/**
+ * Edits a stored card. `gone` = it can never be edited again (deleted or foreign), the caller may post a
+ * new one. `failed` = no proof the message is gone; logged as failed so the webhook retry edits the same card instead of duplicating it.
+ */
+export async function editEmbed(args: EditArgs): Promise<Message | 'gone' | 'failed'> {
   const { channelId, messageId, embed, components, source, eventType, payload } = args;
   const safePayload = sanitizePayload(payload) as object;
   try {
     const channel = await getClient().channels.fetch(channelId);
-    if (!channel?.isTextBased()) throw new Error(`channel ${channelId} is not text-based`);
+    if (!channel?.isTextBased()) throw new Error('stored message channel unavailable');
     const message = await channel.messages.fetch(messageId);
     enforceEmbedTotalSize(embed);
     const edited = await message.edit({ embeds: [embed], components: components ?? [] });
@@ -108,7 +113,17 @@ export async function editEmbed(args: EditArgs): Promise<Message | null> {
     return edited;
   } catch (err) {
     logger.warn({ source, eventType, channelId, messageId, err }, 'failed to edit embed');
-    return null;
+    if (isMessageGone(err)) return 'gone';
+    logWebhookEvent({
+      source,
+      eventType,
+      payload: safePayload,
+      channelId,
+      messageId,
+      status: 'failed',
+      error: scrubString(err instanceof Error ? err.message : String(err)),
+    });
+    return 'failed';
   }
 }
 

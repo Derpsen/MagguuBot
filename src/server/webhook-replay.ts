@@ -26,6 +26,7 @@ export async function replayWebhook(
   eventType: string,
   payload: unknown,
   replayOfEventId?: number,
+  receivedAt?: Date,
 ): Promise<Response> {
   if (!isReplayableWebhookSource(source)) throw new Error(`source ${source} cannot be replayed`);
   const route = ROUTES[source];
@@ -48,6 +49,7 @@ export async function replayWebhook(
         suppressRetrySchedule: true,
         source,
         eventType,
+        receivedAt,
       }, request)
     : request();
 }

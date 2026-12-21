@@ -3,7 +3,8 @@ import { and, eq } from 'drizzle-orm';
 import { config } from '../config.js';
 import { db } from '../db/client.js';
 import { eventLifecycleMessages } from '../db/schema.js';
-import { editEmbed, postEmbed } from './discord-poster.js';
+import { editEmbed, postEmbed, recordHandledWebhook } from './discord-poster.js';
+import { isSupersededReplay } from './webhook-retry-context.js';
 
 interface LifecyclePostArgs {
   lifecycleKey: string;
@@ -23,6 +24,11 @@ export async function postOrEditLifecycleEmbed(args: LifecyclePostArgs): Promise
     ))
     .get();
 
+  if (existing && isSupersededReplay(existing.updatedAt)) {
+    recordHandledWebhook({ ...args, status: 'posted', error: 'superseded by a newer event' });
+    return null;
+  }
+
   if (existing && args.channelId === existing.channelId) {
     const edited = await editEmbed({
       channelId: existing.channelId,
@@ -32,7 +38,8 @@ export async function postOrEditLifecycleEmbed(args: LifecyclePostArgs): Promise
       eventType: args.eventType,
       payload: args.payload,
     });
-    if (edited) {
+    if (edited === 'failed') return null;
+    if (edited !== 'gone') {
       db.update(eventLifecycleMessages)
         .set({ state: args.state, updatedAt: new Date() })
         .where(and(

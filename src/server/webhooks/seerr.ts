@@ -12,9 +12,9 @@ import {
 } from '../../embeds/seerr.js';
 import { getTmdbPosterUrl } from '../../services/tmdb.js';
 import { logger } from '../../utils/logger.js';
-import { editEmbed, postEmbed } from '../discord-poster.js';
+import { editEmbed, postEmbed, recordHandledWebhook } from '../discord-poster.js';
 import { postOrEditLifecycleEmbed } from '../lifecycle-poster.js';
-import { getWebhookReplayContext } from '../webhook-retry-context.js';
+import { getWebhookReplayContext, isSupersededReplay } from '../webhook-retry-context.js';
 import { seerrPendingDeliveryTargets } from './seerr-pending-delivery.js';
 import { parsePositiveInteger, seerrPayloadSchema } from './schemas.js';
 
@@ -26,9 +26,20 @@ function firstDiscordId(value: string | string[] | undefined): string | undefine
 function updateRequestStatus(requestId: number, status: SeerrRequestStatus): void {
   if (!requestId) return;
   db.update(seerrRequests)
-    .set({ status, updatedAt: new Date() })
+    // A retry keeps the original timestamp so it cannot supersede its own next attempt.
+    .set(getWebhookReplayContext() ? { status } : { status, updatedAt: new Date() })
     .where(eq(seerrRequests.seerrRequestId, requestId))
     .run();
+}
+
+function findRequest(requestId: number): typeof seerrRequests.$inferSelect | undefined {
+  return db.select().from(seerrRequests).where(eq(seerrRequests.seerrRequestId, requestId)).get();
+}
+
+function recordSuperseded(eventType: string, payload: unknown): void {
+  recordHandledWebhook({
+    source: 'seerr', eventType, payload, channelId: undefined, status: 'posted', error: 'superseded by a newer event',
+  });
 }
 
 async function updateLifecycleCard(args: {
@@ -45,12 +56,14 @@ async function updateLifecycleCard(args: {
   };
 }): Promise<void> {
   const { requestId, status, embed, eventType, payload, request } = args;
+  if (requestId && isSupersededReplay(findRequest(requestId)?.updatedAt)) {
+    recordSuperseded(eventType, payload);
+    return;
+  }
   updateRequestStatus(requestId, status);
   await disableSeerrPendingButtons(requestId);
 
-  const row = requestId
-    ? db.select().from(seerrRequests).where(eq(seerrRequests.seerrRequestId, requestId)).get()
-    : undefined;
+  const row = requestId ? findRequest(requestId) : undefined;
   if (row?.lifecycleChannelId && row.lifecycleMessageId) {
     const edited = await editEmbed({
       channelId: row.lifecycleChannelId,
@@ -60,7 +73,7 @@ async function updateLifecycleCard(args: {
       eventType,
       payload,
     });
-    if (edited) return;
+    if (edited !== 'gone') return;
   }
 
   const message = await postEmbed({
@@ -166,6 +179,12 @@ export const seerrWebhook = new Hono().post('/', async (c) => {
 
   switch (body.notification_type) {
     case 'MEDIA_PENDING': {
+      const replayContext = getWebhookReplayContext();
+      const known = replayContext ? findRequest(requestId) : undefined;
+      if (replayContext && known && known.status !== 'pending') {
+        recordSuperseded(body.notification_type, body);
+        break;
+      }
       const embed = buildSeerrRequestEmbed({
         requestId,
         mediaType,
@@ -180,7 +199,6 @@ export const seerrWebhook = new Hono().post('/', async (c) => {
       const approvalsChannel = getChannel('approvals') ?? getChannel('requests');
       const requestsChannel = getChannel('requests');
       const separateLifecycleChannel = Boolean(requestsChannel && requestsChannel !== approvalsChannel);
-      const replayContext = getWebhookReplayContext();
       const replayEventType = replayContext?.source === 'seerr' ? replayContext.eventType : undefined;
       const deliveryTargets = seerrPendingDeliveryTargets(replayEventType, separateLifecycleChannel);
 
@@ -214,7 +232,7 @@ export const seerrWebhook = new Hono().post('/', async (c) => {
         });
       }
 
-      const existing = db.select().from(seerrRequests).where(eq(seerrRequests.seerrRequestId, requestId)).get();
+      const existing = findRequest(requestId);
       const primaryMessage = approvalMessage
         ?? (existing ? { id: existing.messageId, channelId: existing.channelId } : null)
         ?? lifecycleMessage;
