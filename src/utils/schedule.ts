@@ -52,6 +52,27 @@ export function parseFutureTime(raw: string, now = Date.now()): Date | null {
   return Number.isFinite(date.getTime()) && date.getTime() > now ? date : null;
 }
 
+export type Recurrence = 'daily' | 'weekly' | 'monthly';
+
+/**
+ * Next occurrence strictly after `now` (skips what was missed while the bot was offline), at the same local time.
+ * Monthly runs on `dayOfMonth`, or on the last day of a shorter month, without drifting afterwards.
+ */
+export function nextRecurringFireAt(current: Date, recurrence: Recurrence, now: Date, dayOfMonth = current.getDate()): Date {
+  const next = new Date(current.getTime());
+  do {
+    if (recurrence === 'daily') next.setDate(next.getDate() + 1);
+    else if (recurrence === 'weekly') next.setDate(next.getDate() + 7);
+    else {
+      const year = next.getFullYear();
+      const month = next.getMonth() + 1;
+      const lastDay = new Date(year, month + 1, 0).getDate();
+      next.setFullYear(year, month, Math.min(dayOfMonth, lastDay));
+    }
+  } while (next.getTime() <= now.getTime());
+  return next;
+}
+
 export function nextReminderRetryAt(attempts: number, now = new Date()): Date | null {
   const failedAttempts = Math.max(0, Math.floor(attempts)) + 1;
   if (failedAttempts >= 5) return null;

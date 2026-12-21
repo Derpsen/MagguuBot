@@ -68,6 +68,7 @@ export function runMigrations(): void {
   addColumnIfMissing('rss_feeds', 'last_error_at', 'INTEGER');
   addColumnIfMissing('scheduled_announcements', 'recurrence', "TEXT NOT NULL DEFAULT 'none'");
   addColumnIfMissing('scheduled_announcements', 'last_fired_at', 'INTEGER');
+  addColumnIfMissing('scheduled_announcements', 'recurrence_day', 'INTEGER');
   addColumnIfMissing('tickets', 'category', 'TEXT');
   addColumnIfMissing('tickets', 'priority', "TEXT DEFAULT 'normal'");
   addColumnIfMissing('tickets', 'claimed_by', 'TEXT');

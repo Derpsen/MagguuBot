@@ -268,6 +268,8 @@ export const scheduledAnnouncements = sqliteTable('scheduled_announcements', {
   recurrence: text('recurrence', { enum: ['none', 'daily', 'weekly', 'monthly'] })
     .notNull()
     .default('none'),
+  /** Day of month a monthly announcement was set to; kept because shorter months fire earlier. */
+  recurrenceDay: integer('recurrence_day'),
   lastFiredAt: integer('last_fired_at', { mode: 'timestamp_ms' }),
   createdBy: text('created_by').notNull(),
   createdAt: integer('created_at', { mode: 'timestamp_ms' })

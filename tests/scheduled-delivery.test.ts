@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { beforeEach, test } from 'node:test';
 
-// Polled feeds and giveaways against a real SQLite file, a fake Discord client and a stubbed fetch (no network).
+// Polled feeds, giveaways and announcements against a real SQLite file, a fake Discord client and a stubbed fetch (no network).
 const dir = mkdtempSync(join(tmpdir(), 'magguu-scheduled-'));
 process.env.DISCORD_TOKEN ??= 'test-token-not-used';
 process.env.DISCORD_CLIENT_ID ??= '1498095100000000001';
@@ -14,10 +14,12 @@ process.env.DATABASE_PATH = join(dir, 'bot.db');
 process.env.LOG_LEVEL = 'fatal';
 
 const { db } = await import('../src/db/client.ts');
-const { giveaways, rssFeeds } = await import('../src/db/schema.ts');
+const { giveaways, rssFeeds, scheduledAnnouncements } = await import('../src/db/schema.ts');
 const { setClient } = await import('../src/discord/client-ref.ts');
 const { tickGiveaways } = await import('../src/discord/giveaway.ts');
 const { runRssFeedTick } = await import('../src/discord/rss-manager.ts');
+const { processDueAnnouncements } = await import('../src/discord/scheduler.ts');
+const { nextRecurringFireAt } = await import('../src/utils/schedule.ts');
 
 interface Payload { content?: string; embeds?: Array<{ toJSON(): { title?: string } }> }
 const sent: Payload[] = [];
@@ -56,6 +58,7 @@ beforeEach(() => {
   sent.length = sendErrors.length = 0;
   db.delete(rssFeeds).run();
   db.delete(giveaways).run();
+  db.delete(scheduledAnnouncements).run();
 });
 
 test('a long feed never re-posts items that are still listed once the seen list is trimmed', async () => {
@@ -100,4 +103,33 @@ test('a giveaway whose announcement failed keeps the drawn winners on the next t
   assert.deepEqual(done.winners, drawn.winners);
   assert.equal(sent.length, 1);
   for (const id of drawn.winners) assert.ok(sent[0]!.content!.includes(id));
+});
+
+test('a monthly announcement on the 31st uses the last day of short months and returns to the 31st', () => {
+  const dates: string[] = [];
+  let at = new Date(2027, 0, 31, 18, 0);
+  for (let i = 0; i < 5; i++) {
+    at = nextRecurringFireAt(at, 'monthly', at, 31);
+    dates.push(`${at.getMonth() + 1}-${at.getDate()} ${at.getHours()}`);
+  }
+  assert.deepEqual(dates, ['2-28 18', '3-31 18', '4-30 18', '5-31 18', '6-30 18']);
+  assert.deepEqual(nextRecurringFireAt(new Date(2026, 11, 31, 9), 'monthly', new Date(2027, 1, 10), 31), new Date(2027, 1, 28, 9));
+  assert.deepEqual(nextRecurringFireAt(new Date(2027, 0, 1, 9), 'weekly', new Date(2027, 0, 9)), new Date(2027, 0, 15, 9));
+  assert.deepEqual(nextRecurringFireAt(new Date(2027, 0, 1, 9), 'daily', new Date(2027, 0, 9, 10)), new Date(2027, 0, 10, 9));
+});
+
+test('the monthly day survives a short month in the database', async () => {
+  const now = new Date();
+  // Last fired on a clamped day: the stored day (31) decides, not the current fire date.
+  const fireAt = new Date(now.getFullYear(), now.getMonth(), 0, 0, 0);
+  db.insert(scheduledAnnouncements).values({
+    guildId: process.env.DISCORD_GUILD_ID!, channelId: channel.id, title: 'Monatlich', message: 'Text',
+    fireAt, recurrence: 'monthly', recurrenceDay: 31, createdBy: '1400000000000007777',
+  }).run();
+  await processDueAnnouncements();
+  const row = db.select().from(scheduledAnnouncements).get()!;
+  assert.equal(sent.length, 1);
+  assert.equal(row.recurrenceDay, 31);
+  assert.deepEqual(row.fireAt, nextRecurringFireAt(fireAt, 'monthly', now, 31));
+  assert.equal(row.fireAt.getDate(), new Date(row.fireAt.getFullYear(), row.fireAt.getMonth() + 1, 0).getDate());
 });

@@ -318,6 +318,7 @@ export const patchScheduledId = async (c: Context<any, '/scheduled/:id'>) => {
     update.fired = false;
   }
   if (Object.keys(update).length === 0) return c.json({ ok: true });
+  update.recurrenceDay = null; // a changed date or rhythm sets the monthly day anew
 
   db.update(scheduledAnnouncements)
     .set(update)

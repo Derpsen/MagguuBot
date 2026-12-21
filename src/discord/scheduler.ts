@@ -5,7 +5,7 @@ import { db } from '../db/client.js';
 import { reminders, scheduledAnnouncements } from '../db/schema.js';
 import { Colors, truncate } from '../embeds/colors.js';
 import { logger } from '../utils/logger.js';
-import { nextReminderRetryAt } from '../utils/schedule.js';
+import { nextRecurringFireAt, nextReminderRetryAt } from '../utils/schedule.js';
 import { tickBirthdays } from './birthday.js';
 import { recoverAntiRaidProtection } from './anti-raid.js';
 import { runAddonReleasePollTick } from './addon-release-poller.js';
@@ -362,7 +362,7 @@ const COLOR_MAP: Record<string, number> = {
   danger: Colors.danger,
 };
 
-async function processDueAnnouncements(): Promise<void> {
+export async function processDueAnnouncements(): Promise<void> {
   const now = new Date();
   const due = db
     .select()
@@ -393,9 +393,10 @@ async function processDueAnnouncements(): Promise<void> {
           .where(eq(scheduledAnnouncements.id, a.id))
           .run();
       } else {
-        const next = computeNextFireAt(a.fireAt, a.recurrence, now);
+        const recurrenceDay = a.recurrenceDay ?? a.fireAt.getDate();
+        const next = nextRecurringFireAt(a.fireAt, a.recurrence, now, recurrenceDay);
         db.update(scheduledAnnouncements)
-          .set({ fireAt: next, lastFiredAt: now, fired: false })
+          .set({ fireAt: next, lastFiredAt: now, fired: false, recurrenceDay })
           .where(eq(scheduledAnnouncements.id, a.id))
           .run();
       }
@@ -404,24 +405,6 @@ async function processDueAnnouncements(): Promise<void> {
       logger.error({ err, announceId: a.id }, 'announce delivery failed');
     }
   }
-}
-
-function computeNextFireAt(currentFireAt: Date, recurrence: 'daily' | 'weekly' | 'monthly' | string, now: Date): Date {
-  const next = new Date(currentFireAt.getTime());
-  // Advance until strictly in the future to handle missed ticks (e.g. bot was offline)
-  do {
-    if (recurrence === 'daily') {
-      next.setDate(next.getDate() + 1);
-    } else if (recurrence === 'weekly') {
-      next.setDate(next.getDate() + 7);
-    } else if (recurrence === 'monthly') {
-      next.setMonth(next.getMonth() + 1);
-    } else {
-      // unknown recurrence — treat as one-shot
-      return new Date(now.getTime() + 365 * 24 * 60 * 60 * 1000);
-    }
-  } while (next.getTime() <= now.getTime());
-  return next;
 }
 
 async function processDueReminders(): Promise<void> {
