@@ -80,7 +80,11 @@ async function runGiveawayTick(): Promise<void> {
   const client = getClient();
   for (const g of due) {
     try {
-      const winners = pickWinners(g.participants, g.winnersCount);
+      // Drawn once and stored before anything is posted: a failed or interrupted announcement must not draw again.
+      const winners = g.winners.length > 0 ? g.winners : pickWinners(g.participants, g.winnersCount);
+      if (g.winners.length === 0 && winners.length > 0) {
+        db.update(giveaways).set({ winners }).where(eq(giveaways.id, g.id)).run();
+      }
       const ch = (await client.channels.fetch(g.channelId).catch(() => null)) as TextChannel | null;
       if (!ch?.isSendable()) {
         db.update(giveaways).set({ ended: true, winners }).where(eq(giveaways.id, g.id)).run();

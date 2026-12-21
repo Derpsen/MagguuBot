@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { beforeEach, test } from 'node:test';
 
-// Polled feeds against a real SQLite file, a fake Discord client and a stubbed fetch (no network).
+// Polled feeds and giveaways against a real SQLite file, a fake Discord client and a stubbed fetch (no network).
 const dir = mkdtempSync(join(tmpdir(), 'magguu-scheduled-'));
 process.env.DISCORD_TOKEN ??= 'test-token-not-used';
 process.env.DISCORD_CLIENT_ID ??= '1498095100000000001';
@@ -14,8 +14,9 @@ process.env.DATABASE_PATH = join(dir, 'bot.db');
 process.env.LOG_LEVEL = 'fatal';
 
 const { db } = await import('../src/db/client.ts');
-const { rssFeeds } = await import('../src/db/schema.ts');
+const { giveaways, rssFeeds } = await import('../src/db/schema.ts');
 const { setClient } = await import('../src/discord/client-ref.ts');
+const { tickGiveaways } = await import('../src/discord/giveaway.ts');
 const { runRssFeedTick } = await import('../src/discord/rss-manager.ts');
 
 interface Payload { content?: string; embeds?: Array<{ toJSON(): { title?: string } }> }
@@ -54,6 +55,7 @@ const titles = (): string[] => sent.map((p) => p.embeds![0]!.toJSON().title!.rep
 beforeEach(() => {
   sent.length = sendErrors.length = 0;
   db.delete(rssFeeds).run();
+  db.delete(giveaways).run();
 });
 
 test('a long feed never re-posts items that are still listed once the seen list is trimmed', async () => {
@@ -78,4 +80,24 @@ test('an item with an unusable link is posted without a link and does not block 
   await runRssFeedTick();
   assert.deepEqual(titles(), ['Post number 2', 'Post number 3']);
   assert.equal(db.select().from(rssFeeds).get()?.lastError, null);
+});
+
+test('a giveaway whose announcement failed keeps the drawn winners on the next tick', async () => {
+  const participants = Array.from({ length: 200 }, (_, i) => String(1_400_000_000_000_010_000n + BigInt(i)));
+  db.insert(giveaways).values({
+    guildId: process.env.DISCORD_GUILD_ID!, channelId: channel.id, messageId: 'gone', prize: 'Preis', winnersCount: 3,
+    endsAt: new Date(Date.now() - 1_000), hostId: '1400000000000007777', participants,
+  }).run();
+  sendErrors.push(new Error('Service Unavailable'));
+  await tickGiveaways();
+  const drawn = db.select().from(giveaways).get()!;
+  assert.equal(drawn.ended, false);
+  assert.equal(drawn.winners.length, 3);
+
+  await tickGiveaways();
+  const done = db.select().from(giveaways).get()!;
+  assert.equal(done.ended, true);
+  assert.deepEqual(done.winners, drawn.winners);
+  assert.equal(sent.length, 1);
+  for (const id of drawn.winners) assert.ok(sent[0]!.content!.includes(id));
 });
