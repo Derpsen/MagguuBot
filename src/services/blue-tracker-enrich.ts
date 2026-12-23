@@ -1,5 +1,16 @@
-import * as cheerio from 'cheerio';
-import type { AnyNode, Element } from 'domhandler';
+import {
+  attr,
+  byClass,
+  byTag,
+  findFirst,
+  HtmlTooComplexError,
+  isElement,
+  parseHtml,
+  textContent,
+  type HtmlElement,
+  type HtmlNode,
+} from '../utils/html.js';
+import { BodyTooLargeError, readResponseBytesLimited } from '../utils/http-body.js';
 import { logger } from '../utils/logger.js';
 import { safeFetch } from '../utils/safe-fetch.js';
 import { scrubString } from '../utils/scrub.js';
@@ -16,7 +27,7 @@ export type BluePostEnrichmentResult =
   | { status: 'enriched'; post: EnrichedBluePost }
   | {
       status: 'unavailable';
-      reason: 'invalid-url' | 'unsupported-host' | 'no-post-content' | 'http-rejected';
+      reason: 'invalid-url' | 'unsupported-host' | 'no-post-content' | 'http-rejected' | 'too-large' | 'too-complex';
       httpStatus?: number;
     }
   | { status: 'transient-error'; error: string };
@@ -30,6 +41,10 @@ export function isTransientBluePostEnrichment(
 }
 
 const TIMEOUT_MS = 6_000;
+/** Largest real page seen (2026-12-23): 295 KB. */
+export const BLUE_POST_MAX_BODY_BYTES = 2 * 1024 * 1024;
+/** Bounds the recursion in renderNode; each level copies its inner text once. */
+const MAX_RENDER_DEPTH = 256;
 const HOST_NAME = 'www.bluetracker.gg';
 const HOST = `https://${HOST_NAME}`;
 
@@ -65,12 +80,17 @@ export async function enrichBluePost(
       }
       return { status: 'unavailable', reason: 'http-rejected', httpStatus: res.status };
     }
-    const html = await res.text();
+    const html = new TextDecoder().decode(await readResponseBytesLimited(res, BLUE_POST_MAX_BODY_BYTES));
     const post = parseTopic(html);
     return post
       ? { status: 'enriched', post }
       : { status: 'unavailable', reason: 'no-post-content' };
   } catch (err) {
+    if (err instanceof BodyTooLargeError || err instanceof HtmlTooComplexError) {
+      controller.abort();
+      logger.warn({ url, err }, 'blue-tracker enrich: page over limit, posting without its text');
+      return { status: 'unavailable', reason: err instanceof BodyTooLargeError ? 'too-large' : 'too-complex' };
+    }
     logger.debug({ url, err }, 'blue-tracker enrich: fetch error');
     return {
       status: 'transient-error',
@@ -81,29 +101,45 @@ export async function enrichBluePost(
   }
 }
 
+const isTemplate = byTag('template');
+const hasAvatarClass = byClass('avatar');
+const isAvatar = (el: HtmlElement): boolean => el.tagName === 'img' && hasAvatarClass(el);
+const notContent = (() => {
+  const meta = byClass('post-number', 'post-link');
+  const embedded = byTag('iframe', 'script', 'style');
+  return (el: HtmlElement): boolean => meta(el) || embedded(el);
+})();
+const notText = (() => {
+  const media = byClass('video-container', 'video', 'image');
+  const figure = byTag('aside', 'figure');
+  return (el: HtmlElement): boolean => notContent(el) || figure(el) || media(el);
+})();
+
+function imageUrl(el: HtmlElement): string {
+  const src = el.tagName === 'img' ? absoluteUrl(attr(el, 'src')) : '';
+  return src.includes('/static/images/') ? '' : src;
+}
+
 export function parseTopic(html: string): EnrichedBluePost | null {
-  const $ = cheerio.load(html);
-  const post = $('.blue-post').first();
-  if (post.length === 0) return null;
+  const post = findFirst(parseHtml(html), [byClass('blue-post')]);
+  if (!post) return null;
 
-  const author = post.find('author .is-size-5 a').first().text().trim() || undefined;
-  const rawAvatar = post.find('author img.avatar').first().attr('src');
+  const find = (...path: Parameters<typeof findFirst>[1]): HtmlElement | undefined => findFirst(post, path, isTemplate);
+  const authorLink = find(byTag('author'), byClass('is-size-5'), byTag('a'));
+  const author = (authorLink && textContent(authorLink).trim()) || undefined;
+  const avatar = find(byTag('author'), isAvatar);
+  const rawAvatar = avatar && attr(avatar, 'src');
   const avatarUrl = rawAvatar ? absoluteUrl(rawAvatar) : undefined;
-  const externalLink = post.find('.post-link a').first().attr('href') || undefined;
+  const sourceLink = find(byClass('post-link'), byTag('a'));
+  const externalLink = (sourceLink && attr(sourceLink, 'href')) || undefined;
 
-  const content = post.find('.post-content').first().clone();
-  content.find('.post-number, .post-link, iframe, script, style').remove();
+  const content = find(byClass('post-content'));
+  if (!content) return null;
 
-  const firstImage = content
-    .find('img')
-    .map((_, el) => $(el).attr('src'))
-    .get()
-    .map(absoluteUrl)
-    .find((src): src is string => Boolean(src) && !src.includes('/static/images/'));
+  const image = findFirst(content, [(el) => Boolean(imageUrl(el))], notContent);
+  const firstImage = image && imageUrl(image);
 
-  content.find('aside, figure, .video-container, .video, .image').remove();
-
-  const body = htmlToDiscordMarkdown($, content);
+  const body = collapseWhitespace(renderChildren(content, 0));
   if (!body) return null;
 
   return { body, author, avatarUrl, firstImage, externalLink };
@@ -117,27 +153,17 @@ function absoluteUrl(src: string | undefined): string {
   return `${HOST}/${src}`;
 }
 
-function htmlToDiscordMarkdown($: cheerio.CheerioAPI, root: cheerio.Cheerio<Element>): string {
-  const out: string[] = [];
-  root.contents().each((_, node) => {
-    out.push(renderNode($, node));
-  });
-  return collapseWhitespace(out.join(''));
+function renderChildren(el: HtmlElement, depth: number): string {
+  if (depth > MAX_RENDER_DEPTH) throw new HtmlTooComplexError(`HTML nested deeper than ${MAX_RENDER_DEPTH} levels`);
+  return el.childNodes.map((child) => renderNode(child, depth + 1)).join('');
 }
 
-function renderNode($: cheerio.CheerioAPI, node: AnyNode): string {
-  if (node.type === 'text') {
-    return (node.data ?? '').replace(/\s+/g, ' ');
-  }
-  if (node.type !== 'tag') return '';
+function renderNode(node: HtmlNode, depth: number): string {
+  if ('value' in node) return node.value.replace(/\s+/g, ' ');
+  if (!isElement(node) || notText(node)) return '';
 
-  const el = $(node);
-  const tag = node.name.toLowerCase();
-  const inner = el
-    .contents()
-    .map((_, child) => renderNode($, child))
-    .get()
-    .join('');
+  const tag = node.tagName.toLowerCase();
+  const inner = renderChildren(node, depth);
 
   switch (tag) {
     case 'br':
@@ -164,7 +190,7 @@ function renderNode($: cheerio.CheerioAPI, node: AnyNode): string {
     case 'code':
       return inner.trim() ? `\`${inner.trim()}\`` : '';
     case 'a': {
-      const href = el.attr('href')?.trim();
+      const href = attr(node, 'href')?.trim();
       const text = inner.trim();
       if (!text) return '';
       if (!href) return text;
@@ -192,7 +218,7 @@ function stripInlineMd(s: string): string {
 
 function collapseWhitespace(s: string): string {
   return s
-    .replace(/[ \t]+\n/g, '\n')
+    .replace(/(?<![ \t])[ \t]+\n/g, '\n') // lookbehind: long blank runs stay linear
     .replace(/\n{3,}/g, '\n\n')
     .replace(/[ \t]{2,}/g, ' ')
     .trim();

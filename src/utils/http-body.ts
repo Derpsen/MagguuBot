@@ -1,11 +1,18 @@
+/** The response is larger than the caller allows. Retrying does not help. */
+export class BodyTooLargeError extends Error {
+  constructor(maxBytes: number) {
+    super(`download exceeds ${Math.floor(maxBytes / 1024 / 1024)} MB limit`);
+  }
+}
+
 export async function readResponseBytesLimited(response: Response, maxBytes: number): Promise<Uint8Array> {
   const declaredLength = Number(response.headers.get('content-length'));
   if (Number.isFinite(declaredLength) && declaredLength > maxBytes) {
-    throw new Error(`download exceeds ${Math.floor(maxBytes / 1024 / 1024)} MB limit`);
+    throw new BodyTooLargeError(maxBytes);
   }
   if (!response.body) {
     const bytes = new Uint8Array(await response.arrayBuffer());
-    if (bytes.byteLength > maxBytes) throw new Error(`download exceeds ${Math.floor(maxBytes / 1024 / 1024)} MB limit`);
+    if (bytes.byteLength > maxBytes) throw new BodyTooLargeError(maxBytes);
     return bytes;
   }
   const reader = response.body.getReader();
@@ -17,7 +24,7 @@ export async function readResponseBytesLimited(response: Response, maxBytes: num
     total += value.byteLength;
     if (total > maxBytes) {
       await reader.cancel().catch(() => {});
-      throw new Error(`download exceeds ${Math.floor(maxBytes / 1024 / 1024)} MB limit`);
+      throw new BodyTooLargeError(maxBytes);
     }
     chunks.push(value);
   }

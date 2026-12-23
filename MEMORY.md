@@ -18,8 +18,7 @@ Helper memory for MagguuBot. Guards, channels, and commands are in `AGENTS.md`. 
 
 ## Open
 
-- css-what is overridden to 8.1.0 (Marco 2026-12-12, GHSA-2xp8-p559-r942, GHSA-4x64-245j-54h4, GHSA-9j36-46c5-8qff). cheerio stays 1.2.0; css-select stays 5.2.2. No other major. Do not run `npm audit fix --force` (it would downgrade cheerio).
-- parse5 8 override under cheerio (Marco 2026-12-22): compared 7.3.0 with 8.1.1 on 30 bluetracker topics and 7 RSS feeds; card output was identical. Only `$.html()` differs (escapes `<` and `>` in attributes), which the bot does not use. Removal condition: AGENTS.md.
+- cheerio was replaced by parse5 8.1.1 (Marco 2026-12-23). `tests/fixtures/bluetracker` holds 12 real pages with the output recorded from cheerio 1.2.0; keep `expected.json` unless the card text is meant to change. Largest real page so far: 295 KB.
 - `downloads` as team-only is still Marco's decision. It stays visible to Plex-User. Removing CREATE_INSTANT_INVITE from `@everyone` is not in the default role plan.
 - `parseDuration` bugs stay pinned, behaviour unchanged: remindme can return Infinity; none of the three parsers caps the result; remindme treats `5ms` as 5 minutes. A fix updates `tests/parse-duration.test.ts` in the same change. Do not unify the copies until then, or until a fourth copy exists.
 - An empty announced-tag cache still uses the shipped FAQ fallback, and the card text stays unchanged. The readers log one warning (`announced-tag cache has no usable version`).
