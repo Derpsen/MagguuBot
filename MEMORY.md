@@ -1,24 +1,14 @@
 # MEMORY.md
 
-Helper memory for MagguuBot. Guards, channels, and commands are in `AGENTS.md`. Dated waves, image digests, and rollback branches are in `docs/MEMORY-ARCHIVE.md` and `docs/AGENTS-ARCHIVE.md`. Read the archives only for a dated decision. Nothing still in force lives only there.
+Helper memory for MagguuBot. Guards, channels, commands, Retail packs, locks, overrides, and required checks are in `AGENTS.md`. Dated waves, image digests, and rollback branches are in `docs/MEMORY-ARCHIVE.md` and `docs/AGENTS-ARCHIVE.md`. Read the archives only for a dated decision. Nothing still in force lives only there.
 
 ## Facts in force
 
-- MagguuUI addon live **v12.1.10** (tagged 2026-12-03). `FALLBACK_ADDON_VERSION` is 12.1.10. The FAQ card prefers the announced-tag cache. Retail and WoW Forever ship as one package with one shared changelog.
-- EllesmereUI TOC minimum stays 9.0.6+. Fixture/gate target is 9.8.2. A data pin of 10.0.7 is not a raised minimum.
-- The player line is WoW-Patch 12.1.7. That is the client, not an addon tag. `scripts/check-versions.mjs` fails when a docs line both claims the addon (live, latest, current, aktuell, reference, known) and names another `vX.Y.Z`.
-- WIM is removed. Whisper Messenger is the whisper addon. Button text is Apply Magguu profiles / Magguu-Profile übernehmen. Contact is contact@magguu.xyz. Magguu-owned names are only Magguu / MagguuUI.
-- **Starter:** EllesmereUI, MagguuUI, BigWigs, LittleWigs, Northern Sky, EXBoss, EXCore.
-- **Optional:** BugGrabber, BugSack, HandyNotes, HandyNotes MapNotes, MDT, Raider.IO, Simulationcraft, Talent Tree Tweaks, Whisper Messenger, Waypoint UI, GTFO, Auctionator, Smart Reminders. Premade Groups Filter was removed 2026-11-19.
 - Forever starter (4): EllesmereUI, MagguuUI, BigWigs, LittleWigs (Northern Sky left 2026-12-19, MagguuUI `099ab09`). Forever optional (10): Auctionator, Whisper Messenger, Waypoint UI, Talent Tree Tweaks, GTFO, BugSack, BugGrabber, Polestar Guides, OneForAll - Forever, Layer-Swap. HandyNotes is not on Forever (removed 2026-11-30). Forever has no MapNotes import.
-- Public Forever QoL names: Smart Tab, class keybinds, Boost, MagguuUI BigWigs bar style. Tools unlock is five EllesmereUI banner clicks, not ten. Retail-only modules stay off Forever.
-- Zygor and RXP never appear in public Bot text, FAQ, the website, the changelog, or packs.
-- Container uid 99, Cosign keyless, Node 26 live (`engines.node >=26`, LTS Lithium). Maintainerr was removed.
-- A MagguuUI git tag still needs Marco's yes.
+- Public Forever QoL names: Smart Tab, class keybinds, Boost, MagguuUI BigWigs bar style. Retail-only modules stay off Forever.
 
 ## Open
 
-- Blue Tracker page loading was removed (Marco 2026-12-23). Cloudflare answered with 403, and all 88 stored posts since 2026-11-23 already had only the RSS text. Do not commit copies of third-party pages; the repo is public. HTML tests use small own examples (`tests/html.test.ts`).
 - `downloads` as team-only is still Marco's decision. It stays visible to Plex-User. Removing CREATE_INSTANT_INVITE from `@everyone` is not in the default role plan.
 - `parseDuration` bugs stay pinned, behaviour unchanged: remindme can return Infinity; none of the three parsers caps the result; remindme treats `5ms` as 5 minutes. A fix updates `tests/parse-duration.test.ts` in the same change. Do not unify the copies until then, or until a fourth copy exists.
 - An empty announced-tag cache still uses the shipped FAQ fallback, and the card text stays unchanged. The readers log one warning (`announced-tag cache has no usable version`).
@@ -28,15 +18,11 @@ Helper memory for MagguuBot. Guards, channels, and commands are in `AGENTS.md`. 
 
 ## Decisions that stay
 
-- Webhook compare is constant-time. GitHub is HMAC. Prowlarr is Bearer or query token and LAN-only. `TRUSTED_PROXIES` is the allowlist. `TRUST_PROXY` is ignored.
-- undici 8 stays blocked. `@discordjs/rest` file uploads reject Node's FormData. A 6.x override must not cross to 7. discord.js stays below 15. `@types/node` stays below 27 and is on 26. TypeScript stays the dual install (native 7, TS 6 shim for vue-tsc). h3 2 and js-yaml 5 are not packages in this repo and are not done here. satori is not in this lockfile.
-- `hono` 5.0.3 is the security floor for major 5 (GHSA-4g8q-x826-x59j, GHSA-j3r2-rrfw-mq2r). Overrides in force: esbuild 0.28.2, undici 6.29.2 / 7.30.5, source-map-js 1.3.0, fast-copy 4.3.6, ws 8.23.3.
-- Push straight to main. Renovate is the only updater (Dependabot version updates are retired). It automerges patch, pin, digest, and non-0.x minor via pull request after green checks. Majors never automerge. Required checks: `typecheck (node 26)`, `quality`, `drift guard`, `Analyze (javascript-typescript)`, `image scan gate`. Actions are SHA-pinned on one line. The image is signed on the immutable tag before floating tags move.
+- `hono` 5.0.3 is the security floor for major 5 (GHSA-4g8q-x826-x59j, GHSA-j3r2-rrfw-mq2r).
 - Score roles grant no powerful permission bits. Fail closed. No Rio background sync and no character-ownership proof. The bot creates no score roles.
 - The unseen report never sends Tautulli `refresh=true`. Playback never posts one card per event. Welcome is a counter, not a per-join card. FAQ stats store no user id. The server-health HMAC key stays in memory; a restart may over-count, and that is accepted. The weekly FAQ embed could theoretically match a tiny cohort; counters and the 3-use minimum are the accepted mitigation.
 - `DOCS_DRIFT_MODE` is `warn`. Do not set `fail` without Marco.
-- `getClient` stays in `src/discord/client-ref.ts`. Discord error helpers stay in `src/discord/discord-errors.ts`. Admin route lines stay in `src/server/admin/index.ts` (`tests/admin-routes.test.ts`).
-- One done note to Buddy. This profile does not message Marco directly.
+- One done note to Master. This profile does not message Marco directly.
 
 ## Not scheduled
 
