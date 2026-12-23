@@ -462,7 +462,7 @@ async function moveMisrouted(rest: DiscordRest, args: Args, apply: boolean): Pro
     let repost = mv.existingId;
     try {
       if (!repost) {
-        const embed = buildBlueTrackerEmbed(mv.item, mv.enriched).toJSON();
+        const embed = buildBlueTrackerEmbed(mv.item, mv.posted).toJSON();
         const posted = await rest.request<{ id: string }>('POST', `/channels/${toId}/messages`, { embeds: [embed], allowed_mentions: { parse: [] } });
         if (!posted?.id) throw new Error('Repost ohne ID');
         const check = await rest.request<RawMessage>('GET', `/channels/${toId}/messages/${posted.id}`);

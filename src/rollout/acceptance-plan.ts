@@ -7,7 +7,7 @@ import type { ChannelKey } from '../discord/channel-catalog.js';
 import type { CommandInfo } from '../embeds/cards.js';
 import { auditMessages, type AuditFinding } from '../utils/card-audit.js';
 import type { CommandDiff } from '../utils/command-diff.js';
-import type { EnrichedBluePost } from '../services/blue-tracker-enrich.js';
+import type { PostedBlueCard } from '../embeds/blue-tracker.js';
 import type { RssItem } from '../services/rss.js';
 import { ROUTES, TRANSIENT_KEYS, classifyBotEmbed, type RoutingRow } from '../utils/routing.js';
 import { LIVE_PANEL_TITLE, findDuplicateCards, isBotCard, type DuplicateCard, type LiveMessage, type TransientTable } from './cards-plan.js';
@@ -296,7 +296,7 @@ const BLUE_BADGE = /^\S+\s+(Hotfix|Tuning|Balance|PTR|Patch Notes|Maintenance) �
 const READ_MORE_TAIL = /\n*\*\*\[→ Weiterlesen auf bluetracker\.gg\]\([^)]*\)\*\*\s*$/;
 
 /** Rebuild the blue-tracker input from a posted embed (any version); keeps the original publish date. */
-export function blueItemFromEmbed(e: RawBlueEmbed, fallbackTimestamp: string): { item: RssItem; enriched: EnrichedBluePost } {
+export function blueItemFromEmbed(e: RawBlueEmbed, fallbackTimestamp: string): { item: RssItem; posted: PostedBlueCard } {
   const title = (e.title ?? '').replace(/^🔵\s*/u, '').replace(/\s+·\s+/g, ' · ').replace(BLUE_BADGE, '').trim();
   const authorName = e.author?.name ?? '';
   const author = /^Blizzard · /.test(authorName) && !/^Blizzard · Blue-Tracker$/.test(authorName) ? authorName.replace(/^Blizzard · /, '').trim() : undefined;
@@ -313,13 +313,12 @@ export function blueItemFromEmbed(e: RawBlueEmbed, fallbackTimestamp: string): {
     ...(Number.isFinite(pub.getTime()) ? { pubDate: pub } : {}),
     ...(categories.length ? { categories } : {}),
   };
-  const enriched: EnrichedBluePost = {
+  const posted: PostedBlueCard = {
     body,
-    ...(author ? { author } : {}),
     ...(e.author?.icon_url ? { avatarUrl: e.author.icon_url } : {}),
-    ...(e.image?.url ? { firstImage: e.image.url } : {}),
+    ...(e.image?.url ? { imageUrl: e.image.url } : {}),
   };
-  return { item, enriched };
+  return { item, posted };
 }
 
 const blueIdentity = (e: RawBlueEmbed): string => e.url ? `url:${e.url}` : `title:${blueItemFromEmbed(e, '1970-01-01T00:00:00Z').item.title.toLowerCase()}`;
@@ -337,7 +336,7 @@ export interface MoveMessage {
 export interface PlannedMove {
   messageId: string;
   item: RssItem;
-  enriched: EnrichedBluePost;
+  posted: PostedBlueCard;
   /** Already present in the target channel: no repost, only delete the original. */
   existingId: string | null;
 }
@@ -353,7 +352,7 @@ export function planBlizzardMove(botUserId: string, source: readonly MoveMessage
     .filter((m) => m.authorId === botUserId && !m.interaction && !m.pinned && m.embeds.length === 1 && isBlizzardEmbed(m.embeds[0]!))
     .map((m) => {
       const e = m.embeds[0]!;
-      const { item, enriched } = blueItemFromEmbed(e, m.timestamp);
-      return { messageId: m.id, item, enriched, existingId: existing.get(blueIdentity(e)) ?? null };
+      const { item, posted } = blueItemFromEmbed(e, m.timestamp);
+      return { messageId: m.id, item, posted, existingId: existing.get(blueIdentity(e)) ?? null };
     });
 }

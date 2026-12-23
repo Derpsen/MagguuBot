@@ -18,7 +18,7 @@ Helper memory for MagguuBot. Guards, channels, and commands are in `AGENTS.md`. 
 
 ## Open
 
-- cheerio was replaced by parse5 8.1.1 (Marco 2026-12-23). `tests/fixtures/bluetracker` holds 12 real pages with the output recorded from cheerio 1.2.0; keep `expected.json` unless the card text is meant to change. Largest real page so far: 295 KB.
+- Blue Tracker page loading was removed (Marco 2026-12-23). Cloudflare answered with 403, and all 88 stored posts since 2026-11-23 already had only the RSS text. Do not commit copies of third-party pages; the repo is public. HTML tests use small own examples (`tests/html.test.ts`).
 - `downloads` as team-only is still Marco's decision. It stays visible to Plex-User. Removing CREATE_INSTANT_INVITE from `@everyone` is not in the default role plan.
 - `parseDuration` bugs stay pinned, behaviour unchanged: remindme can return Infinity; none of the three parsers caps the result; remindme treats `5ms` as 5 minutes. A fix updates `tests/parse-duration.test.ts` in the same change. Do not unify the copies until then, or until a fourth copy exists.
 - An empty announced-tag cache still uses the shipped FAQ fallback, and the card text stays unchanged. The readers log one warning (`announced-tag cache has no usable version`).

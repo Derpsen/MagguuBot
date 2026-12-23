@@ -11,17 +11,20 @@ process.env.DISCORD_CLIENT_ID ??= '1498095100000000001';
 process.env.DISCORD_GUILD_ID ??= '1400000000000000099';
 process.env.WEBHOOK_SECRET ??= 'test-secret-0123456789abcdef';
 process.env.DATABASE_PATH = join(dir, 'bot.db');
+process.env.WOW_BLUE_TRACKER_URL = 'http://93.184.216.34/blue';
+process.env.DISCORD_CHANNEL_BLIZZARD = '1400000000000000301';
 process.env.LOG_LEVEL = 'fatal';
 
 const { db } = await import('../src/db/client.ts');
 const { giveaways, rssFeeds, scheduledAnnouncements } = await import('../src/db/schema.ts');
 const { setClient } = await import('../src/discord/client-ref.ts');
+const { runBlueTrackerTick } = await import('../src/discord/blue-tracker.ts');
 const { tickGiveaways } = await import('../src/discord/giveaway.ts');
 const { runRssFeedTick } = await import('../src/discord/rss-manager.ts');
 const { processDueAnnouncements } = await import('../src/discord/scheduler.ts');
 const { nextRecurringFireAt } = await import('../src/utils/schedule.ts');
 
-interface Payload { content?: string; embeds?: Array<{ toJSON(): { title?: string } }> }
+interface Payload { content?: string; embeds?: Array<{ toJSON(): { title?: string; url?: string; description?: string; author?: { name: string; icon_url?: string }; image?: unknown } }> }
 const sent: Payload[] = [];
 const sendErrors: unknown[] = [];
 const channel = {
@@ -39,7 +42,11 @@ const channel = {
 setClient({ channels: { fetch: async () => channel }, guilds: { cache: new Map() } } as never);
 
 let feedXml = '';
-globalThis.fetch = (async () => new Response(feedXml)) as typeof fetch;
+const fetched: string[] = [];
+globalThis.fetch = (async (url: string | URL | Request) => {
+  fetched.push(String(url));
+  return new Response(feedXml);
+}) as typeof fetch;
 const item = (n: number, link = `https://example.org/${n}`): string =>
   `<item><guid>g${n}</guid><title>Post number ${n}</title><link>${link}</link></item>`;
 /** Newest first, like real feeds. */
@@ -55,7 +62,7 @@ const addFeed = (): void => {
 const titles = (): string[] => sent.map((p) => p.embeds![0]!.toJSON().title!.replace(/^📰\s*/, ''));
 
 beforeEach(() => {
-  sent.length = sendErrors.length = 0;
+  sent.length = sendErrors.length = fetched.length = 0;
   db.delete(rssFeeds).run();
   db.delete(giveaways).run();
   db.delete(scheduledAnnouncements).run();
@@ -83,6 +90,28 @@ test('an item with an unusable link is posted without a link and does not block 
   await runRssFeedTick();
   assert.deepEqual(titles(), ['Post number 2', 'Post number 3']);
   assert.equal(db.select().from(rssFeeds).get()?.lastError, null);
+});
+
+test('blue tracker posts the RSS text and link, never loads the topic page and skips known or short items', async () => {
+  const blue = (n: number, text: string): string =>
+    `<item><guid>b${n}</guid><title>[EU] Hotfixes ${n}</title><link>https://www.bluetracker.gg/wow/topic/eu-en/${n}/</link>` +
+    `<description><![CDATA[${text}]]></description><dc:creator>Kaivax</dc:creator></item>`;
+  const long = `<p>Klassen&uuml;bersicht &amp;lt;neu&amp;gt;</p><ul><li>eins</li><li>zwei</li></ul>${'<p>Text.</p>'.repeat(30)}`;
+  setFeed([blue(1, long)]);
+  await runBlueTrackerTick(); // bootstrap, posts nothing
+  assert.equal(sent.length, 0);
+
+  setFeed([blue(3, '<p>kurz</p>'), blue(2, long), blue(1, long)]);
+  await runBlueTrackerTick();
+  await runBlueTrackerTick();
+  assert.equal(sent.length, 1);
+  const card = JSON.parse(JSON.stringify(sent[0]!.embeds![0])) as ReturnType<NonNullable<Payload['embeds']>[number]['toJSON']>;
+  assert.match(card.title!, /Hotfixes 2$/);
+  assert.equal(card.url, 'https://www.bluetracker.gg/wow/topic/eu-en/2/');
+  assert.match(card.description!, /^Klassenübersicht &lt;neu&gt;\neins\nzwei\nText\./);
+  assert.deepEqual(card.author, { name: 'Blizzard · Kaivax' });
+  assert.equal(card.image, undefined);
+  assert.deepEqual(new Set(fetched), new Set(['http://93.184.216.34/blue']));
 });
 
 test('a giveaway whose announcement failed keeps the drawn winners on the next tick', async () => {

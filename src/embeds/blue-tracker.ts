@@ -1,5 +1,4 @@
 import { EmbedBuilder } from 'discord.js';
-import type { EnrichedBluePost } from '../services/blue-tracker-enrich.js';
 import type { RssItem } from '../services/rss.js';
 import { BRAND_COLOR, truncate } from './colors.js';
 import { htmlToText } from '../utils/html.js';
@@ -7,6 +6,13 @@ import { htmlToText } from '../utils/html.js';
 const BLIZZARD_BLUE = BRAND_COLOR;
 const SOFT_WORD_CAP = 180;
 const HARD_CHAR_CAP = 3800;
+
+/** Parts of an already posted card that the RSS item cannot carry. Only the repost tool passes them. */
+export interface PostedBlueCard {
+  body: string;
+  avatarUrl?: string;
+  imageUrl?: string;
+}
 
 interface PostType {
   emoji: string;
@@ -31,10 +37,9 @@ function classifyPost(title: string, description: string): PostType | null {
   return null;
 }
 
-export function buildBlueTrackerEmbed(item: RssItem, enriched?: EnrichedBluePost | null): EmbedBuilder {
-  const body = enriched?.body ?? stripHtml(item.description ?? '');
-  const authorName = enriched?.author ?? item.author;
-  const displayAuthor = authorName ? `Blizzard · ${authorName}` : 'Blizzard · Blue-Tracker';
+export function buildBlueTrackerEmbed(item: RssItem, posted?: PostedBlueCard): EmbedBuilder {
+  const body = posted?.body ?? stripHtml(item.description ?? '');
+  const displayAuthor = item.author ? `Blizzard · ${item.author}` : 'Blizzard · Blue-Tracker';
   const post = classifyPost(item.title, body);
 
   const badge = post ? `${post.emoji} ${post.label} · ` : '';
@@ -44,8 +49,8 @@ export function buildBlueTrackerEmbed(item: RssItem, enriched?: EnrichedBluePost
   const e = new EmbedBuilder()
     .setColor(color)
     .setAuthor(
-      enriched?.avatarUrl
-        ? { name: displayAuthor, iconURL: enriched.avatarUrl }
+      posted?.avatarUrl
+        ? { name: displayAuthor, iconURL: posted.avatarUrl }
         : { name: displayAuthor },
     )
     .setTitle(`🔵  ${badge}${truncate(cleanTitle, 200)}`)
@@ -53,7 +58,7 @@ export function buildBlueTrackerEmbed(item: RssItem, enriched?: EnrichedBluePost
 
   if (item.link) e.setURL(item.link);
   if (body) e.setDescription(shortenBody(body, item.link));
-  if (enriched?.firstImage) e.setImage(enriched.firstImage);
+  if (posted?.imageUrl) e.setImage(posted.imageUrl);
 
   if (item.categories?.length) {
     e.addFields({

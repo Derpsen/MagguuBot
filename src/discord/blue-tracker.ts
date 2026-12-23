@@ -4,11 +4,6 @@ import { db } from '../db/client.js';
 import { botSettings } from '../db/schema.js';
 import { buildBlueTrackerEmbed } from '../embeds/blue-tracker.js';
 import { postEmbed } from '../server/discord-poster.js';
-import {
-  enrichBluePost,
-  isTransientBluePostEnrichment,
-  type EnrichedBluePost,
-} from '../services/blue-tracker-enrich.js';
 import { fetchRss, type RssItem } from '../services/rss.js';
 import { logger } from '../utils/logger.js';
 import { getChannel } from './channel-store.js';
@@ -92,21 +87,9 @@ export async function runBlueTrackerTick(): Promise<void> {
   }
 
   for (const item of fresh) {
-    const enrichment = item.link ? await enrichBluePost(item.link) : null;
-    const enriched = enrichment?.status === 'enriched' ? enrichment.post : null;
-    const body = enriched?.body ?? item.description ?? '';
+    const body = item.description ?? '';
     if (body.length < MIN_BODY_CHARS) {
-      if (isTransientBluePostEnrichment(enrichment)) {
-        logger.warn(
-          { guid: item.guid, title: item.title, bodyLen: body.length, error: enrichment.error },
-          'blue-tracker: deferring short post after transient enrichment failure',
-        );
-        continue;
-      }
-      logger.info(
-        { guid: item.guid, title: item.title, bodyLen: body.length, enriched: Boolean(enriched) },
-        'blue-tracker: skipping short post',
-      );
+      logger.info({ guid: item.guid, title: item.title, bodyLen: body.length }, 'blue-tracker: skipping short post');
       seen.add(item.guid);
       const normTitle = normalizeFeedTitle(item.title);
       if (normTitle) seen.add(`title:${normTitle}`);
@@ -114,31 +97,26 @@ export async function runBlueTrackerTick(): Promise<void> {
       continue;
     }
 
-    const posted = await postOne(item, enriched, channelId);
+    const posted = await postOne(item, channelId);
     if (!rememberDeliveredFeedItem(seen, item, posted)) continue;
     saveSeen(trimSeen(seen, all));
   }
 }
 
-async function postOne(
-  item: RssItem,
-  enriched: EnrichedBluePost | null,
-  channelId: string,
-): Promise<boolean> {
+async function postOne(item: RssItem, channelId: string): Promise<boolean> {
   try {
     const posted = await postEmbed({
       channelId,
-      embed: buildBlueTrackerEmbed(item, enriched),
+      embed: buildBlueTrackerEmbed(item),
       source: 'blue-tracker',
       eventType: 'new',
       payload: {
         guid: item.guid,
         title: item.title,
         link: item.link,
-        author: enriched?.author ?? item.author,
-        enriched: Boolean(enriched),
+        author: item.author,
       },
-      pingRoles: classifyPings(item, enriched),
+      pingRoles: classifyPings(item),
     });
     return wasEmbedDelivered(posted);
   } catch (err) {
@@ -147,8 +125,8 @@ async function postOne(
   }
 }
 
-function classifyPings(item: RssItem, enriched: EnrichedBluePost | null): string[] {
-  const hay = `${item.title} ${enriched?.body ?? item.description ?? ''}`.toLowerCase();
+function classifyPings(item: RssItem): string[] {
+  const hay = `${item.title} ${item.description ?? ''}`.toLowerCase();
   const pings: string[] = [];
   if (/\b(tuning|hotfix|balance|class changes?|ptr|public test realm|public test)\b/.test(hay)) pings.push('ping-wow');
   return pings;

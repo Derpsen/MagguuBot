@@ -5,13 +5,14 @@ All notable MagguuBot changes. Format loosely follows [Keep a Changelog](https:/
 ## [Unreleased]
 
 ### Security
-- HTML parsing moved from cheerio to parse5 8.1.1; cheerio, css-select and domutils are gone (6 domutils advisories, e.g. GHSA-42h4-gpjh-8xhf). Bluetracker pages are limited to 2 MB, 200,000 elements and 256 nesting levels.
+- HTML parsing moved from cheerio to parse5 8.1.1; cheerio, css-select and domutils are gone (6 domutils advisories, e.g. GHSA-42h4-gpjh-8xhf). Feed text is limited to 200,000 HTML elements.
 - Action pins in one line with the verified tag (`@<sha> # vX.Y.Z`, 31 of 33 fixed); rulesets for main (no force-push/deletion; required checks with admin bypass) and admin-only `v*` tags; dead h3/satori Renovate rules removed.
 - docker.yml: no unsigned `:latest` window any more. The build pushes only `sha-<short>`; latest/semver are published via `docker buildx imagetools create` after signing + attestation (digest check per tag), followed by `cosign verify` on the floating tags with the Unraid gate identity.
 - GitHub repo setting "Require actions to be pinned to a full-length commit SHA" enabled (all external actions were already SHA-pinned).
 - docker.yml: the GitHub build-provenance attestation is now also pushed to GHCR (`push-to-registry: true`, same as MagguuUI-Website). Verify commands in README/AGENTS.
 
 ### Changed
+- Blue Tracker cards use only the RSS text; the bot no longer loads bluetracker.gg topic pages (Cloudflare answered with 403). Cards look the same as in the past weeks.
 - FAQ / install card synced to MagguuUI main (2026-12-03, latest tag still v12.1.9): Ready for WoW-Patch **12.1.7** (client Interface `120107`, live 2026-12-02; not the addon tag, which stays v12.1.9); Retail WowUp Optional no longer lists Premade Groups Filter (removed 2026-11-19); Forever Optional is 7 addons (HandyNotes removed 2026-11-30, not on Forever). Setup FAQ no longer says Forever setup is the same as Retail or lists HandyNotes as a Forever companion — Forever has had no HandyNotes import since 2026-11-30. EllesmereUI minimum stays 9.0.6+; fallback addon version stays `12.1.9`.
 - Deps: `node:26-alpine` digest `6bd9ab4` → `0b8e30c` (Node 26.14.0, same major). Runtime `apk upgrade` also refreshes busybox 1.37.0-r32 and libssl3/libcrypto3 3.5.10-r0 so Docker Trivy (`CRITICAL,HIGH`, ignore-unfixed) is green for CVE-2026-140044, CVE-2026-107494, and CVE-2026-124709.
 - Deps: overrides `fast-copy` 4.3.1 → 4.3.4 and `source-map-js` 1.2.2 → 1.3.0 (non-major). Renovate #133 bumped `package.json` but `renovate/artifacts` failed to update the lockfile, so `npm ci` broke (`EUSAGE`). Lock synced in this PR.

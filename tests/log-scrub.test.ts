@@ -233,9 +233,7 @@ test('log call sites hand the error itself to the serializer ({ err }) instead o
     assert.doesNotMatch(src, /String\(err\)|error: errMsg/, `${file} still logs a raw error string`);
   }
   // Values that are stored / returned instead of logged are scrubbed at the source.
-  for (const file of ['services/blue-tracker-enrich.ts', 'discord/rss-manager.ts']) {
-    assert.match(readFileSync(new URL(file, root), 'utf8'), /scrubString\(err instanceof Error/, file);
-  }
+  assert.match(readFileSync(new URL('discord/rss-manager.ts', root), 'utf8'), /scrubString\(err instanceof Error/);
 });
 
 test('plex weekly manager: a failing Tautulli fetch logs { err } and the line is clean after the serializer', async () => {

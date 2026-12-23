@@ -154,57 +154,6 @@ test('feed entries are remembered only after Discord confirms delivery', () => {
   assert.deepEqual([...seen], ['post-1', 'title:server update']);
 });
 
-test('blue-tracker enrichment distinguishes transient failures from definitive misses', async (t) => {
-  const requiredEnv = {
-    NODE_ENV: 'test',
-    DISCORD_TOKEN: 'test-token',
-    DISCORD_CLIENT_ID: 'test-client',
-    DISCORD_GUILD_ID: 'test-guild',
-    WEBHOOK_SECRET: 'test-webhook-secret',
-  };
-  const previousEnv = Object.fromEntries(
-    Object.keys(requiredEnv).map((key) => [key, process.env[key]]),
-  );
-  t.after(() => {
-    for (const [key, value] of Object.entries(previousEnv)) {
-      if (value === undefined) delete process.env[key];
-      else process.env[key] = value;
-    }
-  });
-  Object.assign(process.env, requiredEnv);
-  const { enrichBluePost, isTransientBluePostEnrichment } = await import('../src/services/blue-tracker-enrich.ts');
-
-  const url = 'https://www.bluetracker.gg/wow/topic/eu-en/123-example/';
-
-  const transient = await enrichBluePost(url, async () => new Response('', { status: 503 }));
-  assert.deepEqual(transient, { status: 'transient-error', error: 'HTTP 503' });
-  assert.equal(isTransientBluePostEnrichment(transient), true);
-  const missing = await enrichBluePost(url, async () => new Response('', { status: 404 }));
-  assert.deepEqual(missing, { status: 'unavailable', reason: 'http-rejected', httpStatus: 404 });
-  assert.equal(isTransientBluePostEnrichment(missing), false);
-  assert.deepEqual(
-    await enrichBluePost(url, async () => { throw new Error('connection reset'); }),
-    { status: 'transient-error', error: 'connection reset' },
-  );
-  assert.deepEqual(
-    await enrichBluePost(url, async () => new Response('<html><body>gone</body></html>')),
-    { status: 'unavailable', reason: 'no-post-content' },
-  );
-  assert.deepEqual(
-    await enrichBluePost('https://example.test/post', async () => {
-      throw new Error('fetcher must not run for unsupported hosts');
-    }),
-    { status: 'unavailable', reason: 'unsupported-host' },
-  );
-
-  const enriched = await enrichBluePost(
-    url,
-    async () => new Response('<div class="blue-post"><div class="post-content"><p>Retail hotfix details.</p></div></div>'),
-  );
-  assert.equal(enriched.status, 'enriched');
-  if (enriched.status === 'enriched') assert.equal(enriched.post.body, 'Retail hotfix details.');
-});
-
 test('Seerr pending replays target only the failed Discord destination', () => {
   assert.deepEqual(seerrPendingDeliveryTargets(undefined, true), ['approval', 'lifecycle']);
   assert.deepEqual(seerrPendingDeliveryTargets(undefined, false), ['approval']);
