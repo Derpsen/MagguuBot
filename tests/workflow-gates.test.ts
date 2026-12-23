@@ -20,10 +20,12 @@ test('image scan gate reports on every PR and only scans image inputs', () => {
   assert.equal(src.includes('"${{'), false);
 });
 
-test('pre-push tests stay limited to two concurrent files', () => {
+test('npm test and pre-push stay limited to two concurrent files', () => {
   const src = readFileSync(new URL('../.githooks/pre-push', import.meta.url), 'utf8');
   assert.match(src, /node --import tsx --test --test-concurrency=2 tests\/\*\.test\.ts/);
   assert.equal(/rl 900 npm test/.test(src), false);
+  const pkg = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8')) as { scripts: { test: string } };
+  assert.equal(pkg.scripts.test, 'node --import tsx --test --test-concurrency=2 tests/*.test.ts');
 });
 
 test('CI keeps the typecheck job on docs-only diffs and skips npm only then', () => {
