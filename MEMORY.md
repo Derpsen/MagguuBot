@@ -4,7 +4,7 @@ Helper memory for MagguuBot. Guards, channels, commands, Retail packs, locks, ov
 
 ## Facts in force
 
-- Forever starter (4): EllesmereUI, MagguuUI, BigWigs, LittleWigs (Northern Sky left 2026-12-19, MagguuUI `099ab09`). Forever optional (10): Auctionator, Whisper Messenger, Waypoint UI, Talent Tree Tweaks, GTFO, BugSack, BugGrabber, Polestar Guides, OneForAll - Forever, Layer-Swap. HandyNotes is not on Forever (removed 2026-11-30). Forever has no MapNotes import.
+- Forever starter (5): EllesmereUI, MagguuUI, BigWigs, BigWigs Forever, LittleWigs (Northern Sky left 2026-12-19, BigWigs Forever joined 2026-12-25, MagguuUI `f4db0f6`). Forever optional (10): Auctionator, Whisper Messenger, Waypoint UI, Talent Tree Tweaks, GTFO, BugSack, BugGrabber, Polestar Guides, OneForAll - Forever, Layer-Swap. HandyNotes is not on Forever (removed 2026-11-30). Forever has no MapNotes import.
 - Public Forever QoL names: Smart Tab, class keybinds, Boost, MagguuUI BigWigs bar style. Retail-only modules stay off Forever.
 
 ## Open

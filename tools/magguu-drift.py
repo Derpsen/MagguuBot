@@ -140,7 +140,7 @@ def canon(item):
     s = re.sub(r"\(.*?\)", "", item).lower()
     s = re.sub(r"[^a-z0-9]", "", s)
     s = s.replace("boss timers tools", "")
-    for pre, c in (("northernsky", "northernsky"), ("bigwigs", "bigwigs"), ("exboss", "exboss"), ("excore", "excore"),
+    for pre, c in (("northernsky", "northernsky"), ("bigwigsforever", "bigwigsforever"), ("bigwigs", "bigwigs"), ("exboss", "exboss"), ("excore", "excore"),
                    ("mythicdungeontools", "mdt"), ("raiderio", "raiderio"), ("handynotesmapnotes", "handynotesmapnotes"),
                    ("naowhsmartreminders", "smartreminders"), ("whispermessenger", "whispermessenger")):
         if s.startswith(pre): return c

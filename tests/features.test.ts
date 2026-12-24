@@ -190,7 +190,7 @@ test('pinned FAQ and updates cards keep the current addon install facts', () => 
   assert.match(faqText, /EXBoss, EXCore/);
   assert.match(faqText, /EllesmereUI, MagguuUI, BigWigs, LittleWigs, Northern Sky, EXBoss, EXCore/);
   assert.match(faqText, /BugGrabber, BugSack, HandyNotes, HandyNotes MapNotes, MDT, Raider\.IO, Simulationcraft, Talent Tree Tweaks, Whisper Messenger, Waypoint UI, GTFO, Auctionator, Smart Reminders/);
-  assert.match(faqText, /Forever \(4\):\*\* EllesmereUI, MagguuUI, BigWigs, LittleWigs\n/);
+  assert.match(faqText, /Forever \(5\):\*\* EllesmereUI, MagguuUI, BigWigs, BigWigs Forever, LittleWigs\n/);
   assert.equal(/Northern Sky Raid Tools/.test(faqText), false);
   assert.match(faqText, /Forever \(\+10\):\*\* Auctionator, Whisper Messenger, Waypoint UI, Talent Tree Tweaks, GTFO, BugSack, BugGrabber, Polestar Guides, OneForAll - Forever, Layer-Swap/);
   assert.equal(/Ellesmere WIM Skin/.test(faqText), false);

@@ -98,7 +98,7 @@ Magguu Settings is overlay/QoL only. Load profiles does not re-import, except on
 
 - **Starter:** EllesmereUI, MagguuUI, BigWigs, LittleWigs, Northern Sky, EXBoss, EXCore.
 - **Optional:** BugGrabber, BugSack, HandyNotes, HandyNotes MapNotes, MDT, Raider.IO, Simulationcraft, Talent Tree Tweaks, Whisper Messenger, Waypoint UI, GTFO, Auctionator, Smart Reminders. Premade Groups Filter was removed 2026-11-19.
-- Forever packs (4 starter / 10 optional, no Northern Sky since 2026-12-19, no HandyNotes since 2026-11-30) and Forever QoL names are in `MEMORY.md` and are in force. Never name Zygor or RXP in public text: Bot, FAQ, website, changelog, or packs.
+- Forever packs (5 starter / 10 optional, BigWigs Forever since 2026-12-25, no Northern Sky since 2026-12-19, no HandyNotes since 2026-11-30) and Forever QoL names are in `MEMORY.md` and are in force. Never name Zygor or RXP in public text: Bot, FAQ, website, changelog, or packs.
 
 Store pastes are MagguuUI `docs/store-descriptions/` (not this repo). Refresh FAQ with `/setup-server` full. Two-tone names keep `SPLIT_NAMES`.
 

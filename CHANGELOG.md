@@ -12,6 +12,7 @@ All notable MagguuBot changes. Format loosely follows [Keep a Changelog](https:/
 - docker.yml: the GitHub build-provenance attestation is now also pushed to GHCR (`push-to-registry: true`, same as MagguuUI-Website). Verify commands in README/AGENTS.
 
 ### Changed
+- FAQ card: the Forever Starter pack lists five addons, BigWigs Forever is new (MagguuUI `f4db0f6`). Forever Optional stays at 10.
 - Blue Tracker cards use only the RSS text; the bot no longer loads bluetracker.gg topic pages (Cloudflare answered with 403). Cards look the same as in the past weeks.
 - FAQ / install card synced to MagguuUI main (2026-12-03, latest tag still v12.1.9): Ready for WoW-Patch **12.1.7** (client Interface `120107`, live 2026-12-02; not the addon tag, which stays v12.1.9); Retail WowUp Optional no longer lists Premade Groups Filter (removed 2026-11-19); Forever Optional is 7 addons (HandyNotes removed 2026-11-30, not on Forever). Setup FAQ no longer says Forever setup is the same as Retail or lists HandyNotes as a Forever companion — Forever has had no HandyNotes import since 2026-11-30. EllesmereUI minimum stays 9.0.6+; fallback addon version stays `12.1.9`.
 - Deps: `node:26-alpine` digest `6bd9ab4` → `0b8e30c` (Node 26.14.0, same major). Runtime `apk upgrade` also refreshes busybox 1.37.0-r32 and libssl3/libcrypto3 3.5.10-r0 so Docker Trivy (`CRITICAL,HIGH`, ignore-unfixed) is green for CVE-2026-140044, CVE-2026-107494, and CVE-2026-124709.
