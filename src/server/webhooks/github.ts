@@ -1,6 +1,6 @@
 import { createHmac, timingSafeEqual } from 'node:crypto';
-import { Hono } from 'hono';
-import { webhookIdentity } from '../webhook-guard.js';
+import { Hono, type Context } from 'hono';
+import { webhookIdentity, type WebhookEnv } from '../webhook-guard.js';
 import { config } from '../../config.js';
 import { markAddonReleaseAnnounced, wasAddonReleaseAnnounced } from '../../discord/addon-release-poller.js';
 import { getChannel } from '../../discord/channel-store.js';
@@ -117,7 +117,7 @@ const seenReleases = createRecentKeyCache({
   ttlMs: 24 * 60 * 60 * 1000,
 });
 
-export const githubWebhook = new Hono().post('/', async (c) => {
+export const githubWebhook = new Hono().post('/', async (c: Context<WebhookEnv>) => {
   const secret = config.GITHUB_WEBHOOK_SECRET;
   if (!secret) {
     // Fail closed: do NOT 503 (which leaks "this endpoint exists but is

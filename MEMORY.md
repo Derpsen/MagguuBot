@@ -19,6 +19,7 @@ Helper memory for MagguuBot. Guards, channels, commands, Retail packs, locks, ov
 ## Decisions that stay
 
 - `hono` 5.0.3 is the security floor for major 5 (GHSA-4g8q-x826-x59j, GHSA-j3r2-rrfw-mq2r).
+- Webhook guard variables are typed per route (`WebhookEnv`, `c: Context<WebhookEnv>` in the GitHub route). A `declare module 'hono'` augmentation of `ContextVariableMap` stops working with `hono/secure-headers` from hono 5.0.4 on, because the built-in middleware types now merge into `hono/dist/context`.
 - Score roles grant no powerful permission bits. Fail closed. No Rio background sync and no character-ownership proof. The bot creates no score roles.
 - The unseen report never sends Tautulli `refresh=true`. Playback never posts one card per event. Welcome is a counter, not a per-join card. FAQ stats store no user id. The server-health HMAC key stays in memory; a restart may over-count, and that is accepted. The weekly FAQ embed could theoretically match a tiny cohort; counters and the 3-use minimum are the accepted mitigation.
 - `DOCS_DRIFT_MODE` is `warn`. Do not set `fail` without Marco.

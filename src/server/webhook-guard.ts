@@ -114,11 +114,12 @@ export interface WebhookGuard {
   sweep(): void;
 }
 
-declare module 'hono' {
-  interface ContextVariableMap {
-    webhookGuard: WebhookGuard;
-    webhookAuthenticated: boolean;
-  }
+/**
+ * Variables of the guard for routes that read them. Typed per route because hono 5.0.4+ merges its
+ * own middleware types into `hono/dist/context`, which a `declare module 'hono'` augmentation no longer reaches.
+ */
+export interface WebhookEnv {
+  Variables: { webhookGuard?: WebhookGuard };
 }
 
 export function createWebhookGuard(options: WebhookGuardOptions): WebhookGuard {
